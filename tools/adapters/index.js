@@ -10,4 +10,10 @@ module.exports = {
   "ks-shirodoujin": require("./shirodoujin"),
   "ks-xmanhwa": require("./xmanhwa"),
   "ks-kofiscans": require("./kofiscans"),
+  "ks-kiryuu": require("./kiryuu"),
+  "ks-komikcast": require("./komikcast"),
+  "ks-mgkomik": require("./mgkomik"),
+  "ks-mangadex": require("./mangadex"),
+  "ks-mangareaderto": require("./mangareaderto"),
+  "ks-lumoskomik": require("./lumoskomik"),
 };
