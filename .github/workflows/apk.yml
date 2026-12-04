@@ -1,0 +1,31 @@
+name: APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Bangun APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon
+      - name: Terbitkan APK ke rilis
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk RakBaca.apk
+          gh release view rak-baca-apk -R ${{ github.repository }} >/dev/null 2>&1 || gh release create rak-baca-apk -R ${{ github.repository }} --title "Rak Baca APK" --notes "Berkas APK Rak Baca untuk dipasang di HP Android"
+          gh release upload rak-baca-apk RakBaca.apk --clobber -R ${{ github.repository }}
