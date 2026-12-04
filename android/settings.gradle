@@ -1,0 +1,2 @@
+rootProject.name = "RakBaca"
+include ":app"
