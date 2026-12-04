@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Rak Baca</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<main id="main">
+  <section id="view-library">
+    <div class="search-pill">
+      <svg viewBox="0 0 24 24" class="ic"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      <input id="search" type="search" placeholder="Cari komik" autocomplete="off">
+    </div>
+    <div id="chips" class="chips"></div>
+    <div id="grid" class="grid"></div>
+    <p id="empty" class="empty hidden">Rak masih kosong. Panen judul pertamamu dari tab Panen di bawah.</p>
+  </section>
+
+  <section id="view-history" class="hidden"><h2 class="page-title">Riwayat</h2><div id="history-list" class="list"></div></section>
+  <section id="view-bookmarks" class="hidden"><h2 class="page-title">Penanda</h2><div id="bookmark-list" class="list"></div></section>
+
+  <section id="view-panen" class="hidden">
+    <h2 class="page-title">Panen Bab Baru</h2>
+    <p class="muted">Rak ini tinggal di GitHub. Bab baru dipanen oleh mesin GitHub Actions: kau picu dari halaman GitHub, mesinnya menarik bab dari sumber, menyimpannya sebagai berkas rilis, dan rak ini langsung menampilkannya. Progres dan riwayat bacamu tersimpan di perangkat ini saja.</p>
+    <div class="read-bar"><a class="btn-accent" style="text-align:center;text-decoration:none" href="https://github.com/munzirahmad779-lab/rak-baca/actions/workflows/panen.yml" target="_blank" rel="noopener">Buka halaman panen di GitHub</a></div>
+    <div class="read-bar"><a class="btn-outline" style="text-align:center;text-decoration:none" href="https://github.com/munzirahmad779-lab/rak-baca/releases" target="_blank" rel="noopener">Lihat berkas rilis tersimpan</a></div>
+    <p class="muted" id="panen-note"></p>
+  </section>
+
+  <section id="view-detail" class="hidden"></section>
+</main>
+
+<button id="fab-continue" class="fab hidden">
+  <svg viewBox="0 0 24 24" class="ic"><path d="M8 5v14l11-7z"/></svg>
+  <span>Lanjutkan</span>
+</button>
+
+<nav class="bottomnav" id="tabs">
+  <button data-view="library" class="active">
+    <span class="tab-ic"><svg viewBox="0 0 24 24" class="ic"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></span>
+    <span class="tab-lb">Pustaka</span>
+  </button>
+  <button data-view="history">
+    <span class="tab-ic"><svg viewBox="0 0 24 24" class="ic"><path d="M13 3a9 9 0 1 0 8.94 10h-2.02A7 7 0 1 1 13 5c1.93 0 3.68.78 4.95 2.05L13 9.5V4.28C13.32 4.1 13 3.57 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8zM3.5 4.21 4.74 5.45A8.96 8.96 0 0 0 3 12H1a11 11 0 0 1 2.5-7.79z"/></svg></span>
+    <span class="tab-lb">Riwayat</span>
+  </button>
+  <button data-view="bookmarks">
+    <span class="tab-ic"><svg viewBox="0 0 24 24" class="ic"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg></span>
+    <span class="tab-lb">Penanda</span>
+  </button>
+  <button data-view="panen">
+    <span class="tab-ic"><svg viewBox="0 0 24 24" class="ic"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg></span>
+    <span class="tab-lb">Panen</span>
+  </button>
+</nav>
+
+<div id="reader" class="reader hidden">
+  <div class="reader-bar" id="reader-bar">
+    <button id="r-close" aria-label="Kembali" class="icon-btn">←</button>
+    <div class="r-title"><strong id="r-title"></strong><span id="r-chapter"></span></div>
+    <button id="r-bookmark" aria-label="Tandai halaman ini" class="icon-btn"><svg viewBox="0 0 24 24" class="ic"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg></button>
+  </div>
+  <div id="pages" class="pages"></div>
+  <div class="reader-nav" id="reader-nav">
+    <button id="r-prev" class="nav-btn">‹ Bab</button>
+    <button id="r-pageinfo" class="pageinfo">1 / 1</button>
+    <button id="r-mode" class="nav-btn">Mode baca</button>
+    <button id="r-full" class="nav-btn">Layar penuh</button>
+    <button id="r-next" class="nav-btn">Bab ›</button>
+  </div>
+  <div id="tap-left" class="tapzone left"></div>
+  <div id="tap-center" class="tapzone center"></div>
+  <div id="tap-right" class="tapzone right"></div>
+
+  <div id="mode-sheet" class="sheet hidden">
+    <div class="sheet-grip"></div>
+    <h3>Mode baca</h3>
+    <div class="mode-tiles">
+      <button data-mode="paged-ltr" class="tile"><svg viewBox="0 0 24 24" class="ic"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 2v14h4V5z"/></svg>Standar</button>
+      <button data-mode="paged-rtl" class="tile"><svg viewBox="0 0 24 24" class="ic"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 2v14h4V5z"/></svg>Kanan ke kiri</button>
+      <button data-mode="vertical" class="tile"><svg viewBox="0 0 24 24" class="ic"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm1 2v6h12V5zm0 8v6h12v-6z" fill-rule="evenodd"/></svg>Vertikal</button>
+      <button data-mode="webtoon" class="tile"><svg viewBox="0 0 24 24" class="ic"><path d="M7 2h11a1 1 0 0 1 1 1v18l-3-2.2L13 21l-3-2.2L7 21zm2 4v2h7V6zm0 4v2h7v-2zm0 4v2h5v-2z"/></svg>Webtoon</button>
+    </div>
+    <p class="muted" style="margin-top:12px">Pilihan ini diingat untuk judul ini.</p>
+    <button id="sheet-close" class="sheet-close">Tutup</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+"use strict";
+// Rak Baca versi GitHub: katalog statis dari data/index.json, gambar halaman
+// dari berkas rilis GitHub, progres/riwayat/penanda/favorit di localStorage.
+const $ = (s) => document.querySelector(s);
+const REL = "https://github.com/munzirahmad779-lab/rak-baca/releases/download/";
+const state = { library: null, reader: null, mode: "webtoon", pageIdx: 0, wakeLock: null, filter: "", view: "library", cont: null };
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const mb = (b) => b ? (b / 1048576).toFixed(1) + " MB" : "";
+const STATUS_ID = { ongoing: "Berlanjut", completed: "Tamat", unknown: "Belum diketahui" };
+
+function lsGet(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } }
+function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+const getProgressAll = () => lsGet("rak.progress.v1", {});
+const getHistory = () => lsGet("rak.history.v1", []);
+const getBookmarks = () => lsGet("rak.bookmarks.v1", []);
+const getFavorites = () => new Set(lsGet("rak.favorites.v1", []));
+const getModes = () => lsGet("rak.modes.v1", {});
+const getCatOverrides = () => lsGet("rak.cats.v1", {});
+
+function armCovers(root) {
+  (root || document).querySelectorAll("img[data-cov]").forEach(im => {
+    if (im.dataset.armed) return; im.dataset.armed = "1";
+    const swap = () => { if (!im.src.endsWith("cover-kosong.svg")) im.src = "cover-kosong.svg"; };
+    im.addEventListener("error", swap);
+    setTimeout(() => { if (!im.complete || im.naturalWidth === 0) swap(); }, 4000);
+  });
+}
+function coverSrc(t) { return t && t.cover ? t.cover : "cover-kosong.svg"; }
+function pageUrl(ch, file) { return REL + ch.tag + "/" + file; }
+
+function enrich(t) {
+  const prog = getProgressAll()[t.id] || null;
+  const total = Math.max(t.sourceTotalChapters || 0, t.chapters.length);
+  let percent = 0;
+  if (prog) {
+    const idx = t.chapters.findIndex(c => c.number === prog.chapterNumber);
+    if (idx >= 0 && total > 0) {
+      const frac = Math.min(1, Math.max(0, (prog.percentInChapter || 0) / 100));
+      percent = Math.min(100, Math.round(((idx + frac) / total) * 100));
+    }
+  }
+  const cats = getCatOverrides();
+  return {
+    ...t,
+    favorite: getFavorites().has(t.id),
+    categoryIds: cats[t.id] || t.categoryIds || [],
+    storedChapters: t.chapters.length,
+    totalChapters: total,
+    progressPercent: percent,
+    lastProgress: prog ? { chapterNumber: prog.chapterNumber, page: prog.page, updatedAt: prog.at } : null
+  };
+}
+
+function showView(name) {
+  state.view = name;
+  for (const v of ["library", "history", "bookmarks", "panen", "detail"]) $("#view-" + v).classList.toggle("hidden", v !== name);
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  updateFab();
+  window.scrollTo(0, 0);
+}
+function updateFab() { $("#fab-continue").classList.toggle("hidden", !(state.view === "library" && state.cont)); }
+$("#fab-continue").addEventListener("click", () => { if (state.cont) openReader(state.cont.titleId, state.cont.chapterNumber); });
+document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
+
+async function loadLibrary() {
+  const r = await fetch("data/index.json", { cache: "no-cache" });
+  const j = await r.json();
+  state.library = {
+    categories: j.categories || [],
+    titles: (j.titles || []).map(enrich),
+    history: getHistory(),
+    bookmarks: getBookmarks()
+  };
+  const note = $("#panen-note");
+  if (note && j.generatedAt) note.textContent = "Katalog terakhir diperbarui " + new Date(j.generatedAt).toLocaleString("id-ID") + ".";
+  renderChips(); renderGrid(); renderHistory(); renderBookmarks(); renderContinue();
+}
+function renderChips() {
+  const IC = {
+    grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+    heart: "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z",
+    down: "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
+    tag: "M21.41 11.58l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.42l9 9a2 2 0 0 0 2.82 0l7-7a2 2 0 0 0 0-2.84zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z"
+  };
+  const chips = [{ id: "", label: "Semua", ic: IC.grid }, { id: "fav", label: "Favorit", ic: IC.heart }, { id: "stored", label: "Tersimpan", ic: IC.down }, ...state.library.categories.map(c => ({ id: c.id, label: c.name, ic: IC.tag }))];
+  $("#chips").innerHTML = chips.map(c => `<button class="chip ${state.filter === c.id ? "active" : ""}" data-f="${esc(c.id)}"><svg viewBox="0 0 24 24" class="ic"><path d="${c.ic}"/></svg>${esc(c.label)}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => { state.filter = ch.dataset.f; renderChips(); renderGrid(); }));
+}
+function renderContinue() {
+  const t = state.library.titles.filter(x => x.lastProgress).sort((a, b) => new Date(b.lastProgress.updatedAt) - new Date(a.lastProgress.updatedAt))[0];
+  state.cont = t ? { titleId: t.id, chapterNumber: t.lastProgress.chapterNumber, page: t.lastProgress.page || 1 } : null;
+  updateFab();
+}
+function progBadge(t) {
+  if (!t.progressPercent) return "";
+  if (t.progressPercent >= 100) return `<span class="prog-badge done"><span class="inner">✓</span></span>`;
+  const arc = (t.progressPercent * 100.5 / 100).toFixed(1);
+  return `<span class="prog-badge"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="#22332f" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${arc} 100.5" transform="rotate(-90 18 18)"/></svg><span class="inner">${t.progressPercent}%</span></span>`;
+}
+function renderGrid() {
+  const q = $("#search").value.trim().toLowerCase();
+  const f = state.filter;
+  const titles = state.library.titles.filter(t =>
+    (!q || t.title.toLowerCase().includes(q)) &&
+    (!f || (f === "fav" ? t.favorite : f === "stored" ? t.storedChapters > 0 : (t.categoryIds || []).includes(f))));
+  $("#grid").innerHTML = titles.map(t => `
+    <article class="card" data-id="${t.id}">
+      <div class="cover-wrap"><img src="${esc(coverSrc(t))}" alt="Sampul ${esc(t.title)}" loading="lazy" data-cov>${progBadge(t)}</div>
+      <h3>${esc(t.title)}</h3>
+      <p class="meta">${t.storedChapters}/${t.totalChapters} bab tersimpan</p>
+    </article>`).join("");
+  $("#empty").classList.toggle("hidden", state.library.titles.length > 0);
+  document.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => openDetail(c.dataset.id)));
+  armCovers($("#view-library"));
+}
+$("#search").addEventListener("input", renderGrid);
+
+function groupLabel(dateStr) {
+  const d = new Date(dateStr), now = new Date();
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (d.toDateString() === now.toDateString()) return "Hari ini";
+  if (d.toDateString() === y.toDateString()) return "Kemarin";
+  return "Lebih lama";
+}
+function renderHistory() {
+  const titles = Object.fromEntries(state.library.titles.map(t => [t.id, t]));
+  let lastGroup = "";
+  const parts = [];
+  for (const h of state.library.history) {
+    const t = titles[h.titleId]; if (!t) continue;
+    const g = groupLabel(h.at);
+    if (g !== lastGroup) { parts.push(`<div class="group-label">${g}</div>`); lastGroup = g; }
+    parts.push(`<div class="item" data-t="${h.titleId}" data-ch="${h.chapterNumber}"><img src="${esc(coverSrc(t))}" alt="" data-cov><div class="grow"><strong>${esc(t.title)}</strong><div class="muted">Bab ${h.chapterNumber} · Halaman ${h.page} · ${new Date(h.at).toLocaleString("id-ID")}</div></div><span class="muted">›</span></div>`);
+  }
+  $("#history-list").innerHTML = parts.length ? parts.join("") : '<p class="muted">Belum ada riwayat.</p>';
+  armCovers($("#view-history"));
+  document.querySelectorAll("#history-list .item").forEach(el => el.addEventListener("click", () => openReader(el.dataset.t, Number(el.dataset.ch))));
+}
+function renderBookmarks() {
+  const titles = Object.fromEntries(state.library.titles.map(t => [t.id, t]));
+  $("#bookmark-list").innerHTML = state.library.bookmarks.length ? state.library.bookmarks.map(b => {
+    const t = titles[b.titleId];
+    return `<div class="item" data-t="${b.titleId}" data-ch="${b.chapterNumber}">${t ? `<img src="${esc(coverSrc(t))}" alt="" data-cov>` : ""}<div class="grow"><strong>${esc(t ? t.title : "?")}</strong><div class="muted">Bab ${b.chapterNumber} · Halaman ${b.page}</div></div><button data-del="${b.id}">Hapus</button></div>`;
+  }).join("") : '<p class="muted">Belum ada penanda. Tandai halaman dari dalam pembaca dengan tombol penanda.</p>';
+  document.querySelectorAll("#bookmark-list .item").forEach(el => el.addEventListener("click", (e) => { if (!e.target.dataset.del) openReader(el.dataset.t, Number(el.dataset.ch)); }));
+  document.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", () => {
+    lsSet("rak.bookmarks.v1", getBookmarks().filter(b => b.id !== btn.dataset.del));
+    state.library.bookmarks = getBookmarks(); renderBookmarks();
+  }));
+}
+
+function openDetail(titleId) {
+  const t = state.library.titles.find(x => x.id === titleId);
+  if (!t) return;
+  const el = $("#view-detail");
+  const lastChapterName = t.chapters.length ? t.chapters[t.chapters.length - 1].name : "";
+  el.innerHTML = `
+    <button class="back-btn" id="d-back">← Kembali</button>
+    <div class="detail-top">
+      <img src="${esc(coverSrc(t))}" alt="Sampul ${esc(t.title)}" data-cov>
+      <div style="flex:1;min-width:200px">
+        <h2>${esc(t.title)}</h2>
+        ${t.altTitles && t.altTitles.length ? `<p class="alt">${esc(t.altTitles.join(" · "))}</p>` : ""}
+        <span class="fav-wrap"><button class="btn-outline main ${t.favorite ? "on" : ""}" id="d-fav"><svg viewBox="0 0 24 24" class="ic"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>${t.favorite ? "Favorit" : "Jadikan favorit"}</span></button><button class="btn-outline caret" id="d-fav-caret" aria-label="Pilih kategori">▾</button><span class="fav-menu hidden" id="d-fav-menu"></span></span>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-row"><span class="k">Sumber</span><span class="v">${esc(t.sourceName || t.sourceId)}</span></div>
+      ${t.author ? `<div class="info-row"><span class="k">Penulis</span><span class="v">${esc(t.author)}</span></div>` : ""}
+      <div class="info-row"><span class="k">Status</span><span class="v">${esc(STATUS_ID[t.status] || t.status)}</span></div>
+      <div class="info-row"><span class="k">Bab</span><span class="v">${t.storedChapters} dari ${t.totalChapters} bab tersimpan${lastChapterName ? " · terakhir " + esc(lastChapterName) : ""}</span></div>
+      ${t.lastProgress ? `<div class="info-row"><span class="k">Terakhir dibaca</span><span class="v">Bab ${t.lastProgress.chapterNumber} · halaman ${t.lastProgress.page} · ${new Date(t.lastProgress.updatedAt).toLocaleDateString("id-ID")}</span></div>` : ""}
+      <div class="info-row"><span class="k">Progres</span><span class="bar"><i style="width:${t.progressPercent}%"></i></span><span class="v">${t.progressPercent}%</span></div>
+    </div>
+    ${t.chapters.length ? `<div class="read-bar"><button class="btn-accent" id="d-read">${t.lastProgress ? "Lanjutkan membaca" : "Mulai membaca"}</button></div>` : ""}
+    ${t.synopsis ? `<h3 style="margin:22px 0 8px">Sinopsis</h3><p class="muted" style="color:var(--text)">${esc(t.synopsis)}</p>` : ""}
+    ${t.genres && t.genres.length ? `<div class="genres">${t.genres.map(g => `<span class="genre">${esc(g)}</span>`).join("")}</div>` : ""}
+    <h3 style="margin:24px 0 4px">Daftar Bab</h3>
+    ${t.chapters.length ? "" : '<p class="muted">Belum ada bab tersimpan di rak ini. Panen dulu dari tab Panen.</p>'}
+    <div class="chapter-list">${[...t.chapters].sort((a, b) => a.number - b.number).map(ch => `
+      <button class="chapter" data-ch="${ch.number}"><span class="grow"><strong>${esc(ch.name)}</strong><span class="sub">${ch.pages.length} halaman${mb(ch.bytes) ? " · " + mb(ch.bytes) : ""}</span></span>
+      <span class="stored">Tersimpan</span></button>`).join("")}
+    </div>`;
+  armCovers(el);
+  showView("detail");
+  $("#d-back").addEventListener("click", () => showView("library"));
+  const rd = $("#d-read");
+  if (rd) rd.addEventListener("click", () => {
+    const num = t.lastProgress ? t.lastProgress.chapterNumber : t.chapters[0].number;
+    openReader(t.id, num);
+  });
+  $("#d-fav").addEventListener("click", () => {
+    const favs = getFavorites();
+    if (favs.has(t.id)) favs.delete(t.id); else favs.add(t.id);
+    lsSet("rak.favorites.v1", [...favs]);
+    refreshTitle(t.id); openDetail(t.id);
+  });
+  const menu = $("#d-fav-menu");
+  const curCat = (t.categoryIds || [])[0] || "";
+  menu.innerHTML = `<button data-cat="">${curCat === "" ? "✓ " : ""}Tanpa kategori</button>` + state.library.categories.map(c => `<button data-cat="${c.id}">${curCat === c.id ? "✓ " : ""}${esc(c.name)}</button>`).join("");
+  $("#d-fav-caret").addEventListener("click", (e) => { e.stopPropagation(); menu.classList.toggle("hidden"); });
+  document.addEventListener("click", () => menu.classList.add("hidden"));
+  menu.querySelectorAll("[data-cat]").forEach(b => b.addEventListener("click", () => {
+    const cats = getCatOverrides();
+    cats[t.id] = b.dataset.cat ? [b.dataset.cat] : [];
+    lsSet("rak.cats.v1", cats);
+    refreshTitle(t.id); openDetail(t.id);
+  }));
+  el.querySelectorAll(".chapter").forEach(b => b.addEventListener("click", () => openReader(t.id, Number(b.dataset.ch))));
+}
+function refreshTitle(id) {
+  const raw = state.library.titles.find(x => x.id === id);
+  const idx = state.library.titles.indexOf(raw);
+  const fresh = enrich(raw);
+  state.library.titles[idx] = fresh;
+  renderChips(); renderGrid(); renderContinue();
+}
+
+// ---------- Pembaca ----------
+function openReader(titleId, chapterNumber) {
+  const t = state.library.titles.find(x => x.id === titleId);
+  if (!t) return;
+  const chapters = [...t.chapters].sort((a, b) => a.number - b.number);
+  const ci = chapters.findIndex(c => c.number === chapterNumber);
+  if (ci < 0) return;
+  const ch = chapters[ci];
+  const prog = getProgressAll()[titleId];
+  const sameCh = prog && prog.chapterNumber === chapterNumber;
+  state.reader = {
+    title: t, chapter: ch,
+    pages: ch.pages.map(f => pageUrl(ch, f)),
+    prevChapter: ci > 0 ? chapters[ci - 1].number : null,
+    nextChapter: ci < chapters.length - 1 ? chapters[ci + 1].number : null,
+    progress: sameCh ? prog : null
+  };
+  state.mode = getModes()[titleId] || "webtoon";
+  state.pageIdx = sameCh ? Math.min((prog.page || 1) - 1, Math.max(0, state.reader.pages.length - 1)) : 0;
+  $("#r-title").textContent = t.title;
+  $("#r-chapter").textContent = ch.name + " · " + state.reader.pages.length + " halaman";
+  $("#reader").classList.remove("hidden");
+  $("#reader").classList.remove("bars-hidden");
+  document.body.style.overflow = "hidden";
+  renderPages();
+  pushHistory();
+  navigator.wakeLock?.request("screen").then(w => { state.wakeLock = w; }).catch(() => {});
+  if ((state.mode === "webtoon" || state.mode === "vertical") && sameCh && prog.percentInChapter) {
+    const p = $("#pages");
+    const restore = () => { if (state.mode !== "webtoon" && state.mode !== "vertical") return; p.scrollTop = p.scrollHeight * prog.percentInChapter / 100; onWebtoonScroll(); };
+    const imgs = p.querySelectorAll("img");
+    let pending = [...imgs].filter(im => !im.complete).length;
+    if (!pending) restore();
+    else imgs.forEach(im => { im.addEventListener("load", () => { if (--pending <= 0) restore(); }, { once: true }); });
+    setTimeout(restore, 1200);
+  }
+}
+function pushHistory() {
+  const d = state.reader; if (!d) return;
+  const h = getHistory().filter(x => !(x.titleId === d.title.id && x.chapterNumber === d.chapter.number));
+  h.unshift({ titleId: d.title.id, chapterNumber: d.chapter.number, page: state.pageIdx + 1, at: new Date().toISOString() });
+  lsSet("rak.history.v1", h.slice(0, 200));
+  state.library.history = getHistory();
+}
+function renderPages() {
+  const pagesEl = $("#pages");
+  const data = state.reader;
+  const scrollMode = state.mode === "webtoon" || state.mode === "vertical";
+  pagesEl.className = "pages " + (scrollMode ? state.mode : "paged");
+  $("#reader").classList.toggle("paged", !scrollMode);
+  if (scrollMode) {
+    pagesEl.innerHTML = data.pages.map((src, i) => `<img src="${src}" data-i="${i}" alt="Halaman ${i + 1}" loading="${i < 3 ? "eager" : "lazy"}">`).join("");
+    pagesEl.onscroll = onWebtoonScroll;
+  } else {
+    pagesEl.onscroll = null;
+    showPaged();
+  }
+  $("#r-prev").disabled = !data.prevChapter;
+  $("#r-next").disabled = !data.nextChapter;
+  $("#r-prev").style.opacity = data.prevChapter ? 1 : .35;
+  $("#r-next").style.opacity = data.nextChapter ? 1 : .35;
+  updatePageInfo();
+}
+function showPaged() {
+  const data = state.reader;
+  $("#pages").innerHTML = `<img src="${data.pages[state.pageIdx]}" alt="Halaman ${state.pageIdx + 1}">`;
+  updatePageInfo(); saveProgress();
+}
+function updatePageInfo() {
+  if (!state.reader) return;
+  $("#r-pageinfo").textContent = (state.pageIdx + 1) + " / " + state.reader.pages.length;
+}
+let saveT = null;
+function saveProgress() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    const d = state.reader; if (!d) return;
+    const p = $("#pages");
+    const percent = (state.mode === "webtoon" || state.mode === "vertical") ? Math.round((p.scrollTop / Math.max(1, p.scrollHeight - p.clientHeight)) * 100) : Math.round(((state.pageIdx + 1) / d.pages.length) * 100);
+    const all = getProgressAll();
+    all[d.title.id] = { chapterNumber: d.chapter.number, page: state.pageIdx + 1, percentInChapter: percent, at: new Date().toISOString() };
+    lsSet("rak.progress.v1", all);
+    pushHistory();
+  }, 350);
+}
+function onWebtoonScroll() {
+  if (state.mode !== "webtoon" && state.mode !== "vertical") return;
+  const p = $("#pages");
+  let current = 0;
+  for (const img of p.querySelectorAll("img")) { if (img.offsetTop - p.scrollTop < p.clientHeight * 0.6) current = Number(img.dataset.i); }
+  state.pageIdx = current; updatePageInfo(); saveProgress();
+}
+function stepPage(dir) {
+  if (state.mode === "webtoon" || state.mode === "vertical") { $("#pages").scrollBy({ top: dir * innerHeight * 0.85, behavior: "smooth" }); return; }
+  const delta = state.mode === "paged-rtl" ? -dir : dir;
+  const next = state.pageIdx + delta;
+  if (next < 0 || next >= state.reader.pages.length) return;
+  state.pageIdx = next; showPaged();
+}
+$("#tap-left").addEventListener("click", () => { if (state.mode === "paged-ltr" || state.mode === "paged-rtl") stepPage(-1); });
+$("#tap-right").addEventListener("click", () => { if (state.mode === "paged-ltr" || state.mode === "paged-rtl") stepPage(1); });
+$("#tap-center").addEventListener("click", () => $("#reader").classList.toggle("bars-hidden"));
+$("#pages").addEventListener("click", (e) => { if ((state.mode === "webtoon" || state.mode === "vertical") && e.target.tagName === "IMG") $("#reader").classList.toggle("bars-hidden"); });
+document.addEventListener("keydown", (e) => {
+  if ($("#reader").classList.contains("hidden")) return;
+  if (e.key === "ArrowRight") stepPage(1);
+  if (e.key === "ArrowLeft") stepPage(-1);
+  if (e.key === "Escape") closeReader();
+});
+function openSheet() {
+  document.querySelectorAll(".tile").forEach(t => t.classList.toggle("active", t.dataset.mode === state.mode));
+  $("#mode-sheet").classList.remove("hidden");
+}
+$("#r-mode").addEventListener("click", openSheet);
+$("#r-pageinfo").addEventListener("click", openSheet);
+$("#sheet-close").addEventListener("click", () => $("#mode-sheet").classList.add("hidden"));
+document.querySelectorAll(".tile").forEach(tile => tile.addEventListener("click", () => {
+  state.mode = tile.dataset.mode;
+  const modes = getModes(); modes[state.reader.title.id] = state.mode; lsSet("rak.modes.v1", modes);
+  $("#mode-sheet").classList.add("hidden");
+  renderPages();
+}));
+$("#r-bookmark").addEventListener("click", () => {
+  const d = state.reader;
+  const bms = getBookmarks();
+  bms.unshift({ id: "b" + Date.now(), titleId: d.title.id, chapterNumber: d.chapter.number, page: state.pageIdx + 1, at: new Date().toISOString() });
+  lsSet("rak.bookmarks.v1", bms.slice(0, 300));
+  state.library.bookmarks = getBookmarks(); renderBookmarks();
+  const bm = $("#r-bookmark"); const old = bm.innerHTML;
+  bm.innerHTML = "✓";
+  setTimeout(() => { bm.innerHTML = old; }, 1200);
+});
+$("#r-full").addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); });
+$("#r-prev").addEventListener("click", () => state.reader.prevChapter && openReader(state.reader.title.id, state.reader.prevChapter));
+$("#r-next").addEventListener("click", () => state.reader.nextChapter && openReader(state.reader.title.id, state.reader.nextChapter));
+function closeReader() {
+  saveProgress();
+  $("#reader").classList.add("hidden");
+  document.body.style.overflow = "";
+  try { state.wakeLock?.release(); } catch {}
+  loadLibrary();
+}
+$("#r-close").addEventListener("click", closeReader);
+
+loadLibrary().catch(err => { $("#empty").textContent = "Gagal memuat katalog: " + err.message; $("#empty").classList.remove("hidden"); });
