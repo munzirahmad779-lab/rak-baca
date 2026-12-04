@@ -27,5 +27,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk RakBaca.apk
-          gh release view rak-baca-apk -R ${{ github.repository }} >/dev/null 2>&1 || gh release create rak-baca-apk -R ${{ github.repository }} --title "Rak Baca APK" --notes "Berkas APK Rak Baca untuk dipasang di HP Android"
-          gh release upload rak-baca-apk RakBaca.apk --clobber -R ${{ github.repository }}
+          for i in 1 2 3 4 5 6; do
+            gh release view rak-baca-apk -R ${{ github.repository }} >/dev/null 2>&1 || gh release create rak-baca-apk -R ${{ github.repository }} --title "Rak Baca APK" --notes "Berkas APK Rak Baca untuk dipasang di HP Android" || true
+            if gh release upload rak-baca-apk RakBaca.apk --clobber -R ${{ github.repository }}; then echo "APK terbit"; break; fi
+            echo "Terbit gagal, jeda 120 detik lalu coba lagi"
+            sleep 120
+          done
+          gh release view rak-baca-apk -R ${{ github.repository }} --json assets --jq '.assets[].name'
