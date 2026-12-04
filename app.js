@@ -63,7 +63,25 @@ function updateFab() { $("#fab-continue").classList.toggle("hidden", !(state.vie
 $("#fab-continue").addEventListener("click", () => { if (state.cont) openReader(state.cont.titleId, state.cont.chapterNumber); });
 document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
 
+/* Benih sekali jalan: pulihkan favorit, riwayat, penanda, dan mode baca
+   dari web lokal user pada kunjungan pertama (penyimpanan masih kosong). */
+async function applySeed() {
+  if (localStorage.getItem("rak.seeded.v1")) return;
+  try {
+    const r = await fetch("data/seed.json", { cache: "no-cache" });
+    if (r.ok) {
+      const s = await r.json();
+      if (Array.isArray(s.favorites)) { const f = getFavorites(); s.favorites.forEach(id => f.add(id)); lsSet("rak.favorites.v1", [...f]); }
+      if (Array.isArray(s.history) && !getHistory().length) lsSet("rak.history.v1", s.history);
+      if (Array.isArray(s.bookmarks) && !getBookmarks().length) lsSet("rak.bookmarks.v1", s.bookmarks);
+      if (s.modes) lsSet("rak.modes.v1", { ...s.modes, ...getModes() });
+    }
+  } catch {}
+  localStorage.setItem("rak.seeded.v1", "1");
+}
+
 async function loadLibrary() {
+  await applySeed();
   const r = await fetch("data/index.json", { cache: "no-cache" });
   const j = await r.json();
   state.library = {
@@ -148,19 +166,28 @@ function renderHistory() {
     const t = titles[h.titleId]; if (!t) continue;
     const g = groupLabel(h.at);
     if (g !== lastGroup) { parts.push(`<div class="group-label">${g}</div>`); lastGroup = g; }
-    parts.push(`<div class="item" data-t="${h.titleId}" data-ch="${h.chapterNumber}"><img src="${esc(coverSrc(t))}" alt="" data-cov><div class="grow"><strong>${esc(t.title)}</strong><div class="muted">Bab ${h.chapterNumber} · Halaman ${h.page} · ${new Date(h.at).toLocaleString("id-ID")}</div></div><span class="muted">›</span></div>`);
+    parts.push(`<div class="item" data-t="${h.titleId}" data-ch="${h.chapterNumber}"><img src="${esc(coverSrc(t))}" alt="" data-cov><div class="grow"><strong>${esc(t.title)}</strong><div class="muted">${h.chapterNumber != null ? "Bab " + h.chapterNumber + " · " : ""}Halaman ${h.page} · ${new Date(h.at).toLocaleString("id-ID")}</div></div><span class="muted">›</span></div>`);
   }
   $("#history-list").innerHTML = parts.length ? parts.join("") : '<p class="muted">Belum ada riwayat.</p>';
   armCovers($("#view-history"));
-  document.querySelectorAll("#history-list .item").forEach(el => el.addEventListener("click", () => openReader(el.dataset.t, Number(el.dataset.ch))));
+  document.querySelectorAll("#history-list .item").forEach(el => el.addEventListener("click", () => {
+    const ch = el.dataset.ch;
+    if (ch === "null" || ch === "undefined" || ch === "") openDetail(el.dataset.t);
+    else openReader(el.dataset.t, Number(ch));
+  }));
 }
 function renderBookmarks() {
   const titles = Object.fromEntries(state.library.titles.map(t => [t.id, t]));
   $("#bookmark-list").innerHTML = state.library.bookmarks.length ? state.library.bookmarks.map(b => {
     const t = titles[b.titleId];
-    return `<div class="item" data-t="${b.titleId}" data-ch="${b.chapterNumber}">${t ? `<img src="${esc(coverSrc(t))}" alt="" data-cov>` : ""}<div class="grow"><strong>${esc(t ? t.title : "?")}</strong><div class="muted">Bab ${b.chapterNumber} · Halaman ${b.page}</div></div><button data-del="${b.id}">Hapus</button></div>`;
+    return `<div class="item" data-t="${b.titleId}" data-ch="${b.chapterNumber}">${t ? `<img src="${esc(coverSrc(t))}" alt="" data-cov>` : ""}<div class="grow"><strong>${esc(t ? t.title : "?")}</strong><div class="muted">${b.chapterNumber != null ? "Bab " + b.chapterNumber + " · " : ""}Halaman ${b.page}</div></div><button data-del="${b.id}">Hapus</button></div>`;
   }).join("") : '<p class="muted">Belum ada penanda. Tandai halaman dari dalam pembaca dengan tombol penanda.</p>';
-  document.querySelectorAll("#bookmark-list .item").forEach(el => el.addEventListener("click", (e) => { if (!e.target.dataset.del) openReader(el.dataset.t, Number(el.dataset.ch)); }));
+  document.querySelectorAll("#bookmark-list .item").forEach(el => el.addEventListener("click", (e) => {
+    if (e.target.dataset.del) return;
+    const ch = el.dataset.ch;
+    if (ch === "null" || ch === "undefined" || ch === "") openDetail(el.dataset.t);
+    else openReader(el.dataset.t, Number(ch));
+  }));
   document.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", () => {
     lsSet("rak.bookmarks.v1", getBookmarks().filter(b => b.id !== btn.dataset.del));
     state.library.bookmarks = getBookmarks(); renderBookmarks();
