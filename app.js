@@ -379,3 +379,10 @@ function closeReader() {
 $("#r-close").addEventListener("click", closeReader);
 
 loadLibrary().catch(err => { $("#empty").textContent = "Gagal memuat katalog: " + err.message; $("#empty").classList.remove("hidden"); });
+
+/* Daftarkan service worker (cangkang luring + simpan gambar yang pernah dibuka). */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
