@@ -3,7 +3,7 @@
    Katalog selalu jaringan dulu supaya panen baru langsung terlihat.
    Gambar halaman dan sampul yang pernah dibuka disimpan (cache-first),
    jadi bab yang sudah pernah dibaca bisa dibuka lagi tanpa jaringan. */
-const VER = "rak-v1";
+const VER = "rak-v2";
 const SHELL = [".", "index.html", "app.js", "styles.css", "cover-kosong.svg",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 

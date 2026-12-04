@@ -65,18 +65,21 @@ document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click
 
 /* Benih sekali jalan: pulihkan favorit, riwayat, penanda, dan mode baca
    dari web lokal user pada kunjungan pertama (penyimpanan masih kosong). */
+async function restoreSeed() {
+  const r = await fetch("data/seed.json?v=" + Date.now(), { cache: "no-cache" });
+  if (!r.ok) throw new Error("berkas cadangan tidak ditemukan");
+  const s = await r.json();
+  if (Array.isArray(s.favorites)) { const f = getFavorites(); s.favorites.forEach(id => f.add(id)); lsSet("rak.favorites.v1", [...f]); }
+  if (Array.isArray(s.history) && s.history.length >= getHistory().length) lsSet("rak.history.v1", s.history);
+  if (Array.isArray(s.bookmarks) && s.bookmarks.length >= getBookmarks().length) lsSet("rak.bookmarks.v1", s.bookmarks);
+  if (s.modes) lsSet("rak.modes.v1", { ...s.modes, ...getModes() });
+  localStorage.setItem("rak.seeded.v1", "1");
+  return s;
+}
+
 async function applySeed() {
   if (localStorage.getItem("rak.seeded.v1")) return;
-  try {
-    const r = await fetch("data/seed.json", { cache: "no-cache" });
-    if (r.ok) {
-      const s = await r.json();
-      if (Array.isArray(s.favorites)) { const f = getFavorites(); s.favorites.forEach(id => f.add(id)); lsSet("rak.favorites.v1", [...f]); }
-      if (Array.isArray(s.history) && !getHistory().length) lsSet("rak.history.v1", s.history);
-      if (Array.isArray(s.bookmarks) && !getBookmarks().length) lsSet("rak.bookmarks.v1", s.bookmarks);
-      if (s.modes) lsSet("rak.modes.v1", { ...s.modes, ...getModes() });
-    }
-  } catch {}
+  try { await restoreSeed(); } catch {}
   localStorage.setItem("rak.seeded.v1", "1");
 }
 
@@ -406,6 +409,22 @@ function closeReader() {
 $("#r-close").addEventListener("click", closeReader);
 
 loadLibrary().catch(err => { $("#empty").textContent = "Gagal memuat katalog: " + err.message; $("#empty").classList.remove("hidden"); });
+
+/* Tombol pulihkan manual di tab Panen. */
+const btnSeed = $("#btn-restore-seed");
+if (btnSeed) btnSeed.addEventListener("click", async () => {
+  const note = $("#seed-note");
+  btnSeed.disabled = true;
+  if (note) note.textContent = "Mengambil data cadangan...";
+  try {
+    const s = await restoreSeed();
+    if (note) note.textContent = "Berhasil: " + (s.favorites ? s.favorites.length : 0) + " favorit dan " + (s.history ? s.history.length : 0) + " riwayat dipulihkan. Memuat ulang...";
+    setTimeout(() => location.reload(), 900);
+  } catch (e) {
+    if (note) note.textContent = "Gagal memulihkan: " + e.message;
+    btnSeed.disabled = false;
+  }
+});
 
 /* Daftarkan service worker (cangkang luring + simpan gambar yang pernah dibuka). */
 if ("serviceWorker" in navigator) {
