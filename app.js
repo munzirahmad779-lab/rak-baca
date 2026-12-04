@@ -74,7 +74,24 @@ async function loadLibrary() {
   };
   const note = $("#panen-note");
   if (note && j.generatedAt) note.textContent = "Katalog terakhir diperbarui " + new Date(j.generatedAt).toLocaleString("id-ID") + ".";
-  renderChips(); renderGrid(); renderHistory(); renderBookmarks(); renderContinue();
+  renderChips(); renderGrid(); renderHistory(); renderBookmarks(); renderContinue(); renderSweep();
+}
+function renderSweep() {
+  const box = $("#sweep-box"); if (!box) return;
+  const titles = Object.fromEntries(state.library.titles.map(t => [t.id, t]));
+  const batas = Date.now() - 3 * 24 * 3600 * 1000;
+  const due = [];
+  for (const h of state.library.history) {
+    if (new Date(h.at).getTime() > batas) continue;
+    const t = titles[h.titleId]; if (!t) continue;
+    const ch = t.chapters.find(c => c.number === h.chapterNumber); if (!ch) continue;
+    due.push({ tag: ch.tag, label: t.title + " — " + ch.name, at: h.at });
+  }
+  if (!due.length) { box.innerHTML = '<p class="muted">Belum ada bab yang lewat 3 hari sejak dibaca.</p>'; return; }
+  const tags = due.map(d => d.tag).join(",");
+  const body = "TAGS: " + tags + "\n\n" + due.map(d => "- " + d.label + " (terakhir dibaca " + new Date(d.at).toLocaleDateString("id-ID") + ")").join("\n");
+  const url = "https://github.com/munzirahmad779-lab/rak-baca/issues/new?title=" + encodeURIComponent("SAPU: hapus " + due.length + " bab lewat 3 hari") + "&body=" + encodeURIComponent(body);
+  box.innerHTML = `<p class="muted">${due.length} bab siap dihapus:</p><div class="chapter-list">${due.map(d => `<div class="chapter"><span class="grow"><strong>${esc(d.label)}</strong><span class="sub">terakhir dibaca ${new Date(d.at).toLocaleDateString("id-ID")}</span></span></div>`).join("")}</div><div class="read-bar"><a class="btn-accent" style="text-align:center;text-decoration:none" href="${url}" target="_blank" rel="noopener">Kirim permintaan hapus ke GitHub</a></div><p class="muted">Tautan itu membuka formulir GitHub yang sudah terisi; ketuk Submit di sana, lalu mesin GitHub menghapus berkasnya dan memperbarui katalog dalam beberapa menit. Hanya permintaan dari akunmu sendiri yang dijalankan.</p>`;
 }
 function renderChips() {
   const IC = {
