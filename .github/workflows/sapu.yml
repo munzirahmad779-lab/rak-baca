@@ -1,0 +1,42 @@
+name: Sapu
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: sapu
+  cancel-in-progress: false
+
+jobs:
+  sapu:
+    if: startsWith(github.event.issue.title, 'SAPU') && github.event.issue.user.login == 'munzirahmad779-lab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Hapus rilis bab
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: node tools/sapu.js
+      - name: Simpan katalog
+        run: |
+          git config user.name "rak-baca-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/index.json
+          git diff --cached --quiet || git commit -m "Sapu: keluarkan bab lewat 3 hari dari katalog"
+          git push
+      - name: Lapor dan tutup isu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} --repo ${{ github.repository }} --body-file sapu-hasil.txt
+          gh issue close ${{ github.event.issue.number }} --repo ${{ github.repository }}
