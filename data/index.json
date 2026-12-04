@@ -2,14 +2,6 @@
  "generatedAt": "2026-12-04T22:48:04.291Z",
  "categories": [
   {
-   "id": "cat-baca",
-   "name": "Sedang Dibaca"
-  },
-  {
-   "id": "cat-favorit",
-   "name": "Favorit"
-  },
-  {
    "id": "kcat-1",
    "name": "Baca nanti"
   },
