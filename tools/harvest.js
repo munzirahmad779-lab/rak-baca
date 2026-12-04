@@ -50,6 +50,34 @@ async function pool(items, n, fn) {
   }));
   return out;
 }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+/* Buat rilis dengan ulang sabar: GitHub memberi 403 (batas sekunder) bila
+   rilis dibuat terlalu rapat; jeda mundur menenangkan batas itu. */
+function ghReleaseCreate(args) {
+  const waits = [0, 30000, 60000, 120000, 240000];
+  let lastErr = null;
+  return (async () => {
+    for (const w of waits) {
+      if (w) { console.log("  jeda", w / 1000, "dtk sebelum coba lagi buat rilis"); await sleep(w); }
+      try { gh(args); return; } catch (e) { lastErr = e; console.log("  buat rilis gagal:", e.message.slice(0, 120)); }
+    }
+    throw lastErr || new Error("buat rilis gagal");
+  })();
+}
+/* Unduh satu halaman dengan ulang: sumber kadang menyajikan gambar
+   penampung mungil sesaat; coba lagi sebelum menyerah. */
+async function fetchPage(u, i) {
+  let lastErr = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await sleep(8000);
+    try {
+      const { body } = await fetchRobust([u], { binary: true });
+      if (!body || body.length < 800) throw new Error("Halaman " + (i + 1) + " terlalu kecil (" + (body ? body.length : 0) + " bita)");
+      return body;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
 function loadIndex() {
   try { return JSON.parse(fs.readFileSync(INDEX_PATH, "utf8")); } catch { return { generatedAt: null, categories: [], titles: [] }; }
 }
@@ -149,18 +177,18 @@ async function main() {
       const pageUrls = await ad.getPages(row);
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rak-ch-"));
       const files = await pool(pageUrls, 4, async (u, i) => {
-        const { body } = await fetchRobust([u], { binary: true });
-        if (!body || body.length < 800) throw new Error("Halaman " + (i + 1) + " terlalu kecil (" + (body ? body.length : 0) + " bita)");
+        const body = await fetchPage(u, i);
         const name = String(i + 1).padStart(3, "0") + "." + extOf(body, u);
         fs.writeFileSync(path.join(dir, name), body);
         return { name, size: body.length, path: path.join(dir, name) };
       });
       downloaded += files.length;
-      gh(["release", "create", tag, ...files.map(f => f.path), "-R", REPO, "--title", t.title + " — " + row.name, "--notes", "Dipanen " + new Date().toISOString().slice(0, 10) + " dari " + t.sourceName]);
+      await ghReleaseCreate(["release", "create", tag, ...files.map(f => f.path), "-R", REPO, "--title", t.title + " — " + row.name, "--notes", "Dipanen " + new Date().toISOString().slice(0, 10) + " dari " + t.sourceName]);
       t.chapters.push({ number: row.number, name: row.name, tag, pages: files.map(f => f.name), bytes: files.reduce((s, f) => s + f.size, 0) });
       added++;
       console.log("Bab", row.number, "terpanen:", files.length, "halaman");
       fs.rmSync(dir, { recursive: true, force: true });
+      await sleep(20000); // jeda antar bab: hormati batas GitHub dan sumber
     } catch (e) {
       failed.push({ number: row.number, error: e.message });
       console.log("Bab", row.number, "GAGAL:", e.message);
