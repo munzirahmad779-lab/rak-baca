@@ -4,4 +4,6 @@
 module.exports = {
   "ks-shinigami": require("./shinigami"),
   "ks-komiku": require("./komiku"),
+  "ks-komikindo": require("./komikindo"),
+  "ks-komikindomoe": require("./komikindomoe"),
 };
