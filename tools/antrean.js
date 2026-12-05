@@ -24,6 +24,29 @@ function chapterCount(slug) {
   return t ? t.chapters.length : 0;
 }
 
+/* Simpan kemajuan ke GitHub sesudah TIAP judul, supaya batas waktu jalan
+   tidak lagi menghapus hasil satu putaran penuh. Kegagalan simpan tidak
+   menghentikan antrean. */
+function commitProgress(note) {
+  const opts = { cwd: ROOT, encoding: "utf8", timeout: 180000 };
+  try {
+    spawnSync("git", ["config", "user.name", "rak-baca-bot"], opts);
+    spawnSync("git", ["config", "user.email", "actions@users.noreply.github.com"], opts);
+    spawnSync("git", ["add", "data/index.json", "data/antrean.json"], opts);
+    const st = spawnSync("git", ["diff", "--cached", "--quiet"], opts);
+    if (st.status === 0) return;
+    spawnSync("git", ["commit", "-m", "Panen otomatis: " + note], opts);
+    for (let i = 0; i < 5; i++) {
+      const pull = spawnSync("git", ["pull", "--rebase", "origin", "main"], opts);
+      const push = spawnSync("git", ["push"], opts);
+      if (pull.status === 0 && push.status === 0) break;
+    }
+    console.log("Kemajuan tersimpan ke GitHub:", note);
+  } catch (err) {
+    console.log("Simpan kemajuan gagal (dilanjutkan):", err.message);
+  }
+}
+
 async function main() {
   const q = loadJson(QUEUE_PATH, { entries: [] });
   const start = Date.now();
@@ -53,6 +76,7 @@ async function main() {
       console.log("== Belum berhasil:", e.slug, "| status:", e.status);
     }
     saveQueue(q);
+    commitProgress(e.slug + " (" + after + " bab)");
     worked++;
   }
   console.log("Ringkasan antrean: dikerjakan", worked, "judul | menunggu:", q.entries.filter(x => x.status === "menunggu").length,
