@@ -525,10 +525,11 @@
    "url": "https://komiksin.id/manga/the-heavenly-demon-destroys-the-lich-kings-murim/",
    "source": "ks-komikindo",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:47:37.220169Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T23:46:54.929Z"
   },
   {
    "slug": "the-lone-sss-class-summoner",
