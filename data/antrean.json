@@ -1033,10 +1033,11 @@
    "url": "https://kiryuu01.com/manga/regressing-with-the-kings-power/",
    "source": "ks-kiryuu",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T15:25:17.473Z"
   },
   {
    "slug": "reincarnation-of-the-murim-clan-s-former-ranker",
