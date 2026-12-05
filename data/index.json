@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T15:55:43.831Z",
+  "generatedAt": "2026-12-05T17:00:35.029Z",
   "categories": [
     {
       "id": "kcat-1",
@@ -5783,7 +5783,7 @@
         "kcat-2"
       ],
       "chapters": [],
-      "sourceTotalChapters": 100
+      "sourceTotalChapters": 0
     },
     {
       "id": "k_n788249933375651545",
@@ -47454,7 +47454,7 @@
         "kcat-2"
       ],
       "chapters": [],
-      "sourceTotalChapters": 0
+      "sourceTotalChapters": 85
     },
     {
       "id": "k_2005074140340271872",

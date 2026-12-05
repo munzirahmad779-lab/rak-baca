@@ -63,7 +63,7 @@
       "url": "https://api.komiku.id/manga/rebirth-of-the-divine-demon/",
       "source": "ks-komiku",
       "status": "menunggu",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
       "addedAt": "2026-12-04T23:42:11.610703Z",
       "note": "",
@@ -127,7 +127,7 @@
       "url": "https://komikindo.ch/komik/451050-heavenly-inquisition-sword/",
       "source": "ks-komikindomoe",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -313,7 +313,7 @@
       "url": "https://komiksin.id/manga/return-of-the-greatest-lancer/",
       "source": "ks-komikindo",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -333,7 +333,7 @@
       "url": "https://komiksin.id/manga/i-obtained-a-mythic-item/",
       "source": "ks-komikindo",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -385,7 +385,7 @@
       "url": "https://komiksin.net/manga/archmage-restaurant/",
       "source": "ks-komikindo",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -395,7 +395,7 @@
       "url": "https://komiksin.id/manga/f-class-destiny-hunter-f-class-fortune-hunter/",
       "source": "ks-komikindo",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -416,7 +416,7 @@
       "url": "https://komiksin.id/manga/i-reincarnated-as-an-sss-ranked-goblin/",
       "source": "ks-komikindo",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -426,7 +426,7 @@
       "url": "https://komiksin.id/manga/insanely-talented-player/",
       "source": "ks-komikindo",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -447,7 +447,7 @@
       "url": "https://komikindo.ch/komik/245396-dark-gathering/",
       "source": "ks-komikindomoe",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -457,7 +457,7 @@
       "url": "https://komikindo.ch/komik/my-wife-is-a-demon-queen/",
       "source": "ks-komikindomoe",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -498,7 +498,7 @@
       "url": "https://komiksin.id/manga/ranker-2022/",
       "source": "ks-komikindo",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -508,7 +508,7 @@
       "url": "https://komiksin.id/manga/the-crown-prince-that-sells-medicine/",
       "source": "ks-komikindo",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -604,7 +604,7 @@
       "url": "https://shirodoujin.com/series/revenge-by-harem/",
       "source": "ks-shirodoujin",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:55:43.503717Z",
       "note": ""
@@ -644,7 +644,7 @@
       "url": "https://ch1.isekaikomik.site/manga/the-yellow-haired-villain-in-female-main-characters-novel-wants-happiness/",
       "source": "ks-kofiscans",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:55:43.503717Z",
       "note": "CDN sumber mati dari VM Muse (523); diuji mesin GitHub terakhir"
