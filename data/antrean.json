@@ -580,11 +580,13 @@
       "slug": "global-sexual-culture-research-institute",
       "url": "https://kanzenin.info/manga/global-sexual-culture-research-institute/",
       "source": "ks-kanzenin",
-      "status": "menunggu",
-      "attempts": 0,
+      "status": "selesai",
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:55:43.503717Z",
-      "note": ""
+      "note": "",
+      "lastRunAt": "2026-12-05T15:17:33.152Z",
+      "finishedAt": "2026-12-05T15:17:33.152Z"
     },
     {
       "slug": "new-family-is-so-nice-to-me",
