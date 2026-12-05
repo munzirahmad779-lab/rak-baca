@@ -227,12 +227,12 @@
    "slug": "i-m-an-evil-god-2",
    "url": "https://komiksin.id/manga/im-an-evil-god/",
    "source": "ks-komikindo",
-   "status": "menunggu",
-   "attempts": 2,
+   "status": "galat",
+   "attempts": 3,
    "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:47:37.220169Z",
    "note": "",
-   "lastRunAt": "2026-12-05T20:28:12.239Z"
+   "lastRunAt": "2026-12-05T23:45:13.267Z"
   },
   {
    "slug": "omniscient-readers-viewpoint",
