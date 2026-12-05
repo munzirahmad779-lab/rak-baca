@@ -4,11 +4,13 @@
    "slug": "archmage-transcending-through-regression-2",
    "url": "https://api.komiku.id/manga/archmage-transcending-through-regression/",
    "source": "ks-komiku",
-   "status": "menunggu",
-   "attempts": 0,
+   "status": "selesai",
+   "attempts": 1,
    "lastError": "",
    "addedAt": "2026-12-04T23:42:11.609552Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T07:12:48.672Z",
+   "finishedAt": "2026-12-05T07:12:48.672Z"
   },
   {
    "slug": "heavenly-demon-cultivation-simulation-2",
