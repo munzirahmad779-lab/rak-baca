@@ -63,10 +63,11 @@
    "url": "https://api.komiku.id/manga/rebirth-of-the-divine-demon/",
    "source": "ks-komiku",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:42:11.610703Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T11:05:09.073Z"
   },
   {
    "slug": "the-return-of-the-mythical-archmage-2",
