@@ -306,6 +306,18 @@ function openReader(titleId, chapterNumber) {
   $("#reader").classList.remove("bars-hidden");
   document.body.style.overflow = "hidden";
   renderPages();
+  const loadNote = $("#r-loading");
+  if (loadNote) {
+    loadNote.classList.remove("hidden");
+    const firstImg = $("#pages img");
+    const hideNote = () => loadNote.classList.add("hidden");
+    if (!firstImg || firstImg.complete) hideNote();
+    else {
+      firstImg.addEventListener("load", hideNote, { once: true });
+      firstImg.addEventListener("error", hideNote, { once: true });
+      setTimeout(hideNote, 25000);
+    }
+  }
   pushHistory();
   navigator.wakeLock?.request("screen").then(w => { state.wakeLock = w; }).catch(() => {});
   if ((state.mode === "webtoon" || state.mode === "vertical") && sameCh && prog.percentInChapter) {
