@@ -249,12 +249,12 @@
    "slug": "kenkyu-gurupu",
    "url": "https://komiksin.id/manga/kenkyu-gurupu/",
    "source": "ks-komikindo",
-   "status": "menunggu",
-   "attempts": 2,
+   "status": "galat",
+   "attempts": 3,
    "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:47:37.220169Z",
    "note": "",
-   "lastRunAt": "2026-12-05T20:28:16.690Z"
+   "lastRunAt": "2026-12-05T23:45:18.752Z"
   },
   {
    "slug": "solo-leveling-ragnarok-2",
