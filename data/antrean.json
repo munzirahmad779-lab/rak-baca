@@ -924,10 +924,11 @@
    "url": "https://komikcast02.com/komik/blaack-haze-reboot/",
    "source": "ks-komikcast",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T17:46:17.599Z"
   },
   {
    "slug": "demon-evolution-2",
