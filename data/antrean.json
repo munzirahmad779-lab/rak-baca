@@ -1168,10 +1168,11 @@
    "url": "https://lumos01.com/komik/leveling-up-by-only-eating/",
    "source": "ks-lumoskomik",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub"
+   "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub",
+   "lastRunAt": "2026-12-05T15:16:45.508Z"
   },
   {
    "slug": "manhwa-myst-might-mayhem",
