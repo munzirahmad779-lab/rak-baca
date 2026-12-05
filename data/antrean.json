@@ -871,11 +871,11 @@
    "url": "https://komikcast02.com/komik/dungeon-reset/",
    "source": "ks-komikcast",
    "status": "menunggu",
-   "attempts": 1,
+   "attempts": 2,
    "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
    "note": "",
-   "lastRunAt": "2026-12-05T17:45:20.273Z"
+   "lastRunAt": "2026-12-05T23:02:31.268Z"
   },
   {
    "slug": "ranker-who-lives-a-second-time",
