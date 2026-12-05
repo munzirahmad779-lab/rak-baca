@@ -619,10 +619,11 @@
    "url": "https://www.manhwaden.com/manga/someone-stop-her/",
    "source": "ks-xmanhwa",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:55:43.503717Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T20:30:47.513Z"
   },
   {
    "slug": "barbarian-quest-2",
