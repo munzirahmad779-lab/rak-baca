@@ -3,24 +3,34 @@ name: Panen
 on:
   workflow_dispatch:
     inputs:
-      url:
-        description: "URL halaman judul di sumber"
+      mode:
+        description: "Mode jalan: panen = satu judul, antrean = kerjakan antrean otomatis"
         required: true
+        default: "panen"
+        type: choice
+        options:
+          - panen
+          - antrean
+      url:
+        description: "URL halaman judul di sumber (mode panen)"
+        required: false
+        default: ""
         type: string
       slug:
-        description: "Slug pendek judul (mis. zenith)"
-        required: true
+        description: "Slug pendek judul (mode panen)"
+        required: false
+        default: ""
         type: string
       sumber:
-        description: "Adapter sumber"
-        required: true
+        description: "Adapter sumber (mode panen)"
+        required: false
         default: "ks-komiku"
         type: choice
         options:
           - ks-komiku
           - ks-shinigami
       batas:
-        description: "Batas bab baru yang dipanen (0 = semua)"
+        description: "Batas bab baru yang dipanen, 0 = semua (mode panen)"
         required: false
         default: "0"
         type: string
@@ -36,7 +46,7 @@ concurrency:
 
 jobs:
   panen:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'panen'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
@@ -56,7 +66,7 @@ jobs:
           git diff --cached --quiet || git commit -m "Panen ${{ inputs.slug }}: perbarui katalog"
           for i in 1 2 3 4 5; do git pull --rebase origin main && git push && break || sleep 5; done
   antrean:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || inputs.mode == 'antrean'
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
