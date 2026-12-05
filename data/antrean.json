@@ -73,11 +73,13 @@
    "slug": "the-return-of-the-mythical-archmage-2",
    "url": "https://api.komiku.id/manga/the-return-of-the-mythical-archmage/",
    "source": "ks-komiku",
-   "status": "menunggu",
-   "attempts": 0,
+   "status": "selesai",
+   "attempts": 1,
    "lastError": "",
    "addedAt": "2026-12-04T23:42:11.610739Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T11:48:39.414Z",
+   "finishedAt": "2026-12-05T11:48:39.414Z"
   },
   {
    "slug": "troll-trap",
