@@ -21,12 +21,12 @@ const getCatOverrides = () => lsGet("rak.cats.v1", {});
 function armCovers(root) {
   (root || document).querySelectorAll("img[data-cov]").forEach(im => {
     if (im.dataset.armed) return; im.dataset.armed = "1";
-    const swap = () => { if (!im.src.endsWith("cover-kosong.svg")) im.src = "cover-kosong.svg"; };
-    im.addEventListener("error", swap);
-    setTimeout(() => { if (!im.complete || im.naturalWidth === 0) swap(); }, 4000);
+    const hapus = () => { im.remove(); };
+    im.addEventListener("error", hapus);
+    setTimeout(() => { if (!im.complete || im.naturalWidth === 0) hapus(); }, 6000);
   });
 }
-function coverSrc(t) { return t && t.cover ? t.cover : "cover-kosong.svg"; }
+function coverSrc(t) { return t && t.cover ? t.cover : ""; }
 function pageUrl(ch, file) { return REL + ch.tag + "/" + file; }
 
 function enrich(t) {
@@ -63,24 +63,58 @@ function updateFab() { $("#fab-continue").classList.toggle("hidden", !(state.vie
 $("#fab-continue").addEventListener("click", () => { if (state.cont) openReader(state.cont.titleId, state.cont.chapterNumber); });
 document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
 
-/* Benih sekali jalan: pulihkan favorit, riwayat, penanda, dan mode baca
-   dari web lokal user pada kunjungan pertama (penyimpanan masih kosong). */
+/* Benih dari cadangan Kotatsu: favorit, riwayat, penanda, mode baca, dan
+   posisi baca terakhir tiap judul. Benih versi lebih baru diterapkan sekali;
+   posisi baca yang sudah ada di perangkat TIDAK pernah ditimpa. */
+function applySeedData(s) {
+  if (Array.isArray(s.favorites)) { const f = getFavorites(); s.favorites.forEach(id => f.add(id)); lsSet("rak.favorites.v1", [...f]); }
+  if (Array.isArray(s.history)) {
+    const local = getHistory();
+    if (s.history.length >= local.length) lsSet("rak.history.v1", s.history);
+    else {
+      const seedByTitle = {};
+      s.history.forEach(h => { if (h.chapterNumber != null) seedByTitle[h.titleId] = h; });
+      const prog = getProgressAll();
+      let changed = false;
+      const merged = local.map(h => {
+        const sh = seedByTitle[h.titleId];
+        if (sh && h.chapterNumber == null && !prog[h.titleId]) { changed = true; return { ...h, chapterNumber: sh.chapterNumber, page: sh.page }; }
+        return h;
+      });
+      if (changed) lsSet("rak.history.v1", merged);
+    }
+  }
+  if (Array.isArray(s.bookmarks) && s.bookmarks.length >= getBookmarks().length) lsSet("rak.bookmarks.v1", s.bookmarks);
+  if (s.modes) lsSet("rak.modes.v1", { ...s.modes, ...getModes() });
+  if (s.progress) {
+    const p = getProgressAll();
+    let changed = false;
+    for (const [id, v] of Object.entries(s.progress)) if (!p[id]) { p[id] = v; changed = true; }
+    if (changed) lsSet("rak.progress.v1", p);
+  }
+}
+
 async function restoreSeed() {
   const r = await fetch("data/seed.json?v=" + Date.now(), { cache: "no-cache" });
   if (!r.ok) throw new Error("berkas cadangan tidak ditemukan");
   const s = await r.json();
-  if (Array.isArray(s.favorites)) { const f = getFavorites(); s.favorites.forEach(id => f.add(id)); lsSet("rak.favorites.v1", [...f]); }
-  if (Array.isArray(s.history) && s.history.length >= getHistory().length) lsSet("rak.history.v1", s.history);
-  if (Array.isArray(s.bookmarks) && s.bookmarks.length >= getBookmarks().length) lsSet("rak.bookmarks.v1", s.bookmarks);
-  if (s.modes) lsSet("rak.modes.v1", { ...s.modes, ...getModes() });
+  applySeedData(s);
   localStorage.setItem("rak.seeded.v1", "1");
+  localStorage.setItem("rak.seedver.v1", String(s.seedVersion || 1));
   return s;
 }
 
 async function applySeed() {
-  if (localStorage.getItem("rak.seeded.v1")) return;
-  try { await restoreSeed(); } catch {}
-  localStorage.setItem("rak.seeded.v1", "1");
+  try {
+    const r = await fetch("data/seed.json?v=" + Date.now(), { cache: "no-cache" });
+    if (!r.ok) return;
+    const s = await r.json();
+    const ver = s.seedVersion || 1;
+    if (localStorage.getItem("rak.seeded.v1") && Number(localStorage.getItem("rak.seedver.v1") || 0) >= ver) return;
+    applySeedData(s);
+    localStorage.setItem("rak.seeded.v1", "1");
+    localStorage.setItem("rak.seedver.v1", String(ver));
+  } catch {}
 }
 
 let lastLoadAt = 0;
@@ -147,9 +181,10 @@ function renderGrid() {
   const titles = state.library.titles.filter(t =>
     (!q || t.title.toLowerCase().includes(q)) &&
     (!f || (f === "fav" ? t.favorite : f === "stored" ? t.storedChapters > 0 : (t.categoryIds || []).includes(f))));
+  titles.sort((a, b) => (b.addedAt || "").localeCompare(a.addedAt || ""));
   $("#grid").innerHTML = titles.map(t => `
     <article class="card" data-id="${t.id}">
-      <div class="cover-wrap"><img src="${esc(coverSrc(t))}" alt="Sampul ${esc(t.title)}" loading="lazy" data-cov>${progBadge(t)}</div>
+      <div class="cover-wrap">${t.cover ? `<img src="${esc(t.cover)}" alt="Sampul ${esc(t.title)}" loading="lazy" data-cov>` : ""}${progBadge(t)}</div>
       <h3>${esc(t.title)}</h3>
       <p class="meta">${t.storedChapters > 0 ? `${t.storedChapters}/${t.totalChapters} bab tersimpan` : (() => { const tw = twinWithChapters(t); return tw ? `${tw.chapters.length} bab tersimpan di ${esc(tw.sourceName)}` : `${t.storedChapters}/${t.totalChapters} bab tersimpan`; })()}</p>
     </article>`).join("");
@@ -168,9 +203,22 @@ function groupLabel(dateStr) {
 }
 function renderHistory() {
   const titles = Object.fromEntries(state.library.titles.map(t => [t.id, t]));
+  /* Satu baris per judul: yang tampil posisi terakhirnya saja,
+     riwayat bab-bab sebelumnya dari judul yang sama tidak menumpuk.
+     Judul kembar dari sumber berbeda (mis. Zenith di tiga sumber)
+     dihitung satu judul yang sama. */
+  const seen = new Set();
+  const rows = [];
+  for (const h of state.library.history) {
+    const t0 = titles[h.titleId]; if (!t0) continue;
+    const key = t0.title.trim().toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push(h);
+  }
   let lastGroup = "";
   const parts = [];
-  for (const h of state.library.history) {
+  for (const h of rows) {
     const t = titles[h.titleId]; if (!t) continue;
     const g = groupLabel(h.at);
     if (g !== lastGroup) { parts.push(`<div class="group-label">${g}</div>`); lastGroup = g; }
@@ -228,7 +276,7 @@ function openDetail(titleId) {
   el.innerHTML = `
     <button class="back-btn" id="d-back">← Kembali</button>
     <div class="detail-top">
-      <img src="${esc(coverSrc(t))}" alt="Sampul ${esc(t.title)}" data-cov>
+      ${t.cover ? `<img src="${esc(t.cover)}" alt="Sampul ${esc(t.title)}" data-cov>` : ""}
       <div style="flex:1;min-width:200px">
         <h2>${esc(t.title)}</h2>
         ${t.altTitles && t.altTitles.length ? `<p class="alt">${esc(t.altTitles.join(" · "))}</p>` : ""}
@@ -468,6 +516,6 @@ if (btnSeed) btnSeed.addEventListener("click", async () => {
 /* Daftarkan service worker (cangkang luring + simpan gambar yang pernah dibuka). */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=9").catch(() => {});
+    navigator.serviceWorker.register("sw.js?v=10").catch(() => {});
   });
 }
