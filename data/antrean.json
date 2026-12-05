@@ -461,10 +461,11 @@
    "url": "https://komikindo.ch/komik/my-wife-is-a-demon-queen/",
    "source": "ks-komikindomoe",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:47:37.220169Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T20:30:07.888Z"
   },
   {
    "slug": "komik-the-newbie-civil-servant-hunts-villains-before-going-h",
