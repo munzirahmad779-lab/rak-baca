@@ -86,6 +86,10 @@ function saveIndex(idx) {
   fs.writeFileSync(INDEX_PATH, JSON.stringify(idx, null, 1));
 }
 
+// Judul dari sumber sering berawalan "Komik " (mis. "Komik Archmage ..."); buang awalan itu
+// supaya nama di rak bersih. Dipakai di semua jalur judul masuk ke katalog.
+function cleanTitle(s) { return String(s || "").replace(/^komik\s+/i, "").trim(); }
+
 async function getDetailKomiku(title) {
   // Isi metadata dari halaman judul Komiku sebisanya; gagal berarti kosong.
   const out = { synopsis: "", coverUrl: "", title: "" };
@@ -95,7 +99,7 @@ async function getDetailKomiku(title) {
     try { const u = new URL(title.sourceUrl); for (const h of ["komiku.org", "komiku.online", "www.komiku.online", "komiku.in", "komiku.one"]) urls.push(title.sourceUrl.replace(u.host, h)); } catch {}
     const { body } = await fr([...new Set(urls)]);
     const og = (prop) => { const m = body.match(new RegExp('property="og:' + prop + '" content="([^"]+)"')) || body.match(new RegExp('content="([^"]+)" property="og:' + prop + '"')); return m ? m[1] : ""; };
-    out.title = og("title").replace(/\s*[|~-]\s*Komiku.*$/i, "").trim();
+    out.title = cleanTitle(og("title").replace(/\s*[|~-]\s*Komiku.*$/i, ""));
     out.coverUrl = og("image");
     const syn = body.match(/id="Sinopsis"[^>]*>([\s\S]*?)(?:id="Komentar|id="Daftar_Chapter|<footer)/);
     if (syn) out.synopsis = syn[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 1200);
@@ -119,7 +123,7 @@ async function main() {
   const idx = loadIndex();
   let t = idx.titles.find(x => x.slug === slug);
   if (!t) {
-    t = { id: sourceId.replace("ks-", "") + "-" + slug, slug, title: meta.title || slug, altTitles: meta.altTitles || [], author: meta.author || "", synopsis: meta.synopsis || "", genres: meta.genres || [], status: meta.status || "unknown", sourceId, sourceName: meta.sourceName || sourceId, sourceUrl: url, sourceTotalChapters: meta.sourceTotalChapters || 0, cover: "", categoryIds: meta.categoryIds || [], chapters: [] };
+    t = { id: sourceId.replace("ks-", "") + "-" + slug, slug, title: cleanTitle(meta.title) || slug, altTitles: meta.altTitles || [], author: meta.author || "", synopsis: meta.synopsis || "", genres: meta.genres || [], status: meta.status || "unknown", sourceId, sourceName: meta.sourceName || sourceId, sourceUrl: url, sourceTotalChapters: meta.sourceTotalChapters || 0, cover: "", categoryIds: meta.categoryIds || [], chapters: [] };
     idx.titles.push(t);
   }
   for (const [i, name] of (meta.categoryNames || []).entries()) {
@@ -130,7 +134,7 @@ async function main() {
   if (sourceId === "ks-komiku" && (!t.synopsis || !t.cover)) {
     const d = await getDetailKomiku({ sourceUrl: url });
     if (!t.synopsis && d.synopsis) t.synopsis = d.synopsis;
-    if (d.title && (!meta.title)) t.title = d.title;
+    if (d.title && (!meta.title)) t.title = cleanTitle(d.title);
     if (d.coverUrl) meta._coverUrl = d.coverUrl;
   }
 

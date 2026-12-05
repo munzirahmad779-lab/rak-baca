@@ -15,6 +15,15 @@ const QUEUE_PATH = path.join(ROOT, "data", "antrean.json");
 const INDEX_PATH = path.join(ROOT, "data", "index.json");
 const BUDGET_MS = parseInt(process.env.ANTREAN_BUDGET_MS || "0", 10) || 4.2 * 3600 * 1000;
 const MAX_ATTEMPTS = 3;
+/* Belahan pekerja: beberapa jalan antrean boleh berjalan bersamaan; tiap
+   pekerja hanya mengerjakan judul yang hash slug-nya jatuh ke belahannya. */
+const SHARD = parseInt(process.env.ANTREAN_SHARD || "0", 10) || 0;
+const SHARDS = parseInt(process.env.ANTREAN_SHARDS || "1", 10) || 1;
+function shardOf(slug) {
+  let h = 0;
+  for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) >>> 0;
+  return h % SHARDS;
+}
 
 function loadJson(p, def) { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return def; } }
 function saveQueue(q) { fs.writeFileSync(QUEUE_PATH, JSON.stringify(q, null, 1)); }
@@ -32,6 +41,7 @@ function commitProgress(note) {
   try {
     spawnSync("git", ["config", "user.name", "rak-baca-bot"], opts);
     spawnSync("git", ["config", "user.email", "actions@users.noreply.github.com"], opts);
+    spawnSync("git", ["config", "merge.rakjson.driver", "node tools/merge-json.js %O %A %B"], opts);
     spawnSync("git", ["add", "data/index.json", "data/antrean.json"], opts);
     const st = spawnSync("git", ["diff", "--cached", "--quiet"], opts);
     if (st.status === 0) return;
@@ -53,6 +63,7 @@ async function main() {
   let worked = 0;
   for (const e of q.entries) {
     if (e.status !== "menunggu") continue;
+    if (SHARDS > 1 && shardOf(e.slug) !== SHARD) continue;
     if (Date.now() - start > BUDGET_MS) { console.log("Anggaran waktu habis; berhenti dengan rapi."); break; }
     const before = chapterCount(e.slug);
     console.log("== Antrean:", e.slug, "| sumber:", e.source, "| bab awal:", before, "| percobaan ke", (e.attempts || 0) + 1);
