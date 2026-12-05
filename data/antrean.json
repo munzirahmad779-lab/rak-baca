@@ -63,7 +63,7 @@
       "url": "https://api.komiku.id/manga/rebirth-of-the-divine-demon/",
       "source": "ks-komiku",
       "status": "menunggu",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
       "addedAt": "2026-12-04T23:42:11.610703Z",
       "note": "",
@@ -128,7 +128,7 @@
       "url": "https://komikindo.ch/komik/451050-heavenly-inquisition-sword/",
       "source": "ks-komikindomoe",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -308,7 +308,7 @@
       "url": "https://komiksin.id/manga/return-of-the-greatest-lancer/",
       "source": "ks-komikindo",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -328,7 +328,7 @@
       "url": "https://komiksin.id/manga/i-obtained-a-mythic-item/",
       "source": "ks-komikindo",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
@@ -378,7 +378,7 @@
       "url": "https://komiksin.net/manga/archmage-restaurant/",
       "source": "ks-komikindo",
       "status": "menunggu",
-      "attempts": 0,
+      "attempts": 1,
       "lastError": "",
       "addedAt": "2026-12-04T23:47:37.220169Z",
       "note": ""
