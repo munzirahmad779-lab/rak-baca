@@ -1170,10 +1170,11 @@
    "url": "https://id.mgkomik.cc/komik/keep-a-low-profile-sect-leader/",
    "source": "ks-mgkomik",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub"
+   "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub",
+   "lastRunAt": "2026-12-05T22:26:13.514Z"
   },
   {
    "slug": "legend",
