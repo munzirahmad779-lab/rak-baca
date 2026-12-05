@@ -159,10 +159,11 @@
    "url": "https://komiksin.net/manga/record-of-the-war-god/",
    "source": "ks-komikindo",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:47:37.220169Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T23:46:35.679Z"
   },
   {
    "slug": "the-bully-in-charge",
