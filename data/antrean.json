@@ -1136,10 +1136,11 @@
    "url": "https://mangadex.org/title/3d3dae2f-d2ab-4ff2-90a4-53dd90a5133c",
    "source": "ks-mangadex",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub"
+   "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub",
+   "lastRunAt": "2026-12-05T17:09:59.981Z"
   },
   {
    "slug": "keep-a-low-profile-sect-leader",
