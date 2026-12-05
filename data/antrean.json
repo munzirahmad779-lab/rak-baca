@@ -50,11 +50,13 @@
    "slug": "the-rebirth-of-the-hero-s-party-s-archmage",
    "url": "https://komiku.org/manga/the-rebirth-of-the-heros-partys-archmage/",
    "source": "ks-komiku",
-   "status": "menunggu",
-   "attempts": 0,
+   "status": "selesai",
+   "attempts": 1,
    "lastError": "",
    "addedAt": "2026-12-04T23:42:11.610733Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T11:04:11.537Z",
+   "finishedAt": "2026-12-05T11:04:11.537Z"
   },
   {
    "slug": "rebirth-of-the-divine-demon",
