@@ -3,6 +3,10 @@
 // dari berkas rilis GitHub, progres/riwayat/penanda/favorit di localStorage.
 const $ = (s) => document.querySelector(s);
 const REL = "https://github.com/munzirahmad779-lab/rak-baca/releases/download/";
+/* Perantara Cloudflare di depan GitHub: gambar halaman dan sampul diambil
+   lewat tepi jaringan supaya lebih cepat dan tersimpan di sana. */
+const PROXY = "https://rak-baca-proxy.bahtsul.workers.dev/";
+function cdn(u) { return u && u.startsWith("https://github.com/") ? PROXY + u : u; }
 const state = { library: null, reader: null, mode: "webtoon", pageIdx: 0, wakeLock: null, filter: "", view: "library", cont: null };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -26,8 +30,8 @@ function armCovers(root) {
     setTimeout(() => { if (!im.complete || im.naturalWidth === 0) hapus(); }, 6000);
   });
 }
-function coverSrc(t) { return t && t.cover ? t.cover : ""; }
-function pageUrl(ch, file) { return REL + ch.tag + "/" + file; }
+function coverSrc(t) { return t && t.cover ? cdn(t.cover) : ""; }
+function pageUrl(ch, file) { return cdn(REL + ch.tag + "/" + file); }
 
 function enrich(t) {
   const prog = getProgressAll()[t.id] || null;
@@ -184,7 +188,7 @@ function renderGrid() {
   titles.sort((a, b) => (b.addedAt || "").localeCompare(a.addedAt || ""));
   $("#grid").innerHTML = titles.map(t => `
     <article class="card" data-id="${t.id}">
-      <div class="cover-wrap">${t.cover ? `<img src="${esc(t.cover)}" alt="Sampul ${esc(t.title)}" loading="lazy" data-cov>` : ""}${progBadge(t)}</div>
+      <div class="cover-wrap">${t.cover ? `<img src="${esc(cdn(t.cover))}" alt="Sampul ${esc(t.title)}" loading="lazy" data-cov>` : ""}${progBadge(t)}</div>
       <h3>${esc(t.title)}</h3>
       <p class="meta">${t.storedChapters > 0 ? `${t.storedChapters}/${t.totalChapters} bab tersimpan` : (() => { const tw = twinWithChapters(t); return tw ? `${tw.chapters.length} bab tersimpan di ${esc(tw.sourceName)}` : `${t.storedChapters}/${t.totalChapters} bab tersimpan`; })()}</p>
     </article>`).join("");
@@ -276,7 +280,7 @@ function openDetail(titleId) {
   el.innerHTML = `
     <button class="back-btn" id="d-back">← Kembali</button>
     <div class="detail-top">
-      ${t.cover ? `<img src="${esc(t.cover)}" alt="Sampul ${esc(t.title)}" data-cov>` : ""}
+      ${t.cover ? `<img src="${esc(cdn(t.cover))}" alt="Sampul ${esc(t.title)}" data-cov>` : ""}
       <div style="flex:1;min-width:200px">
         <h2>${esc(t.title)}</h2>
         ${t.altTitles && t.altTitles.length ? `<p class="alt">${esc(t.altTitles.join(" · "))}</p>` : ""}
@@ -516,6 +520,6 @@ if (btnSeed) btnSeed.addEventListener("click", async () => {
 /* Daftarkan service worker (cangkang luring + simpan gambar yang pernah dibuka). */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=10").catch(() => {});
+    navigator.serviceWorker.register("sw.js?v=11").catch(() => {});
   });
 }
