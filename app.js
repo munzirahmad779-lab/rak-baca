@@ -83,10 +83,12 @@ async function applySeed() {
   localStorage.setItem("rak.seeded.v1", "1");
 }
 
+let lastLoadAt = 0;
 async function loadLibrary() {
   await applySeed();
   const r = await fetch("data/index.json", { cache: "no-cache" });
   const j = await r.json();
+  lastLoadAt = Date.now();
   state.library = {
     categories: j.categories || [],
     titles: (j.titles || []).map(enrich),
@@ -97,6 +99,9 @@ async function loadLibrary() {
   if (note && j.generatedAt) note.textContent = "Katalog terakhir diperbarui " + new Date(j.generatedAt).toLocaleString("id-ID") + ".";
   renderChips(); renderGrid(); renderHistory(); renderBookmarks(); renderContinue(); renderSweep();
 }
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && lastLoadAt && Date.now() - lastLoadAt > 5 * 60 * 1000) loadLibrary();
+});
 function renderSweep() {
   const box = $("#sweep-box"); if (!box) return;
   const titles = Object.fromEntries(state.library.titles.map(t => [t.id, t]));
