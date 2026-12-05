@@ -1159,10 +1159,11 @@
    "url": "https://id.mgkomik.cc/komik/magic-emperor/",
    "source": "ks-mgkomik",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub"
+   "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub",
+   "lastRunAt": "2026-12-05T17:47:15.970Z"
   },
   {
    "slug": "manhwa-leveling-up-by-only-eating",
