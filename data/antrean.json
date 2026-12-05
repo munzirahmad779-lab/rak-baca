@@ -967,10 +967,11 @@
    "url": "https://komikcast02.com/komik/devious-son-of-heaven/",
    "source": "ks-komikcast",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T23:54:19.246Z"
   },
   {
    "slug": "dororo-re-verse",
