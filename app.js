@@ -146,7 +146,7 @@ function renderGrid() {
     <article class="card" data-id="${t.id}">
       <div class="cover-wrap"><img src="${esc(coverSrc(t))}" alt="Sampul ${esc(t.title)}" loading="lazy" data-cov>${progBadge(t)}</div>
       <h3>${esc(t.title)}</h3>
-      <p class="meta">${t.storedChapters}/${t.totalChapters} bab tersimpan</p>
+      <p class="meta">${t.storedChapters > 0 ? `${t.storedChapters}/${t.totalChapters} bab tersimpan` : (() => { const tw = twinWithChapters(t); return tw ? `${tw.chapters.length} bab tersimpan di ${esc(tw.sourceName)}` : `${t.storedChapters}/${t.totalChapters} bab tersimpan`; })()}</p>
     </article>`).join("");
   $("#empty").classList.toggle("hidden", state.library.titles.length > 0);
   document.querySelectorAll(".card").forEach(c => c.addEventListener("click", () => openDetail(c.dataset.id)));
@@ -197,9 +197,19 @@ function renderBookmarks() {
   }));
 }
 
+function twinWithChapters(t) {
+  let best = null;
+  for (const id of (t.alternativeIds || [])) {
+    const x = state.library.titles.find(y => y.id === id);
+    if (x && x.chapters.length && (!best || x.chapters.length > best.chapters.length)) best = x;
+  }
+  return best;
+}
+
 function openDetail(titleId) {
   const t = state.library.titles.find(x => x.id === titleId);
   if (!t) return;
+  const twin = !t.chapters.length ? twinWithChapters(t) : null;
   const el = $("#view-detail");
   const lastChapterName = t.chapters.length ? t.chapters[t.chapters.length - 1].name : "";
   el.innerHTML = `
@@ -220,11 +230,11 @@ function openDetail(titleId) {
       ${t.lastProgress ? `<div class="info-row"><span class="k">Terakhir dibaca</span><span class="v">Bab ${t.lastProgress.chapterNumber} · halaman ${t.lastProgress.page} · ${new Date(t.lastProgress.updatedAt).toLocaleDateString("id-ID")}</span></div>` : ""}
       <div class="info-row"><span class="k">Progres</span><span class="bar"><i style="width:${t.progressPercent}%"></i></span><span class="v">${t.progressPercent}%</span></div>
     </div>
-    ${t.chapters.length ? `<div class="read-bar"><button class="btn-accent" id="d-read">${t.lastProgress ? "Lanjutkan membaca" : "Mulai membaca"}</button></div>` : ""}
+    ${t.chapters.length ? `<div class="read-bar"><button class="btn-accent" id="d-read">${t.lastProgress ? "Lanjutkan membaca" : "Mulai membaca"}</button></div>` : (twin ? `<div class="read-bar"><button class="btn-accent" id="d-twin">Baca dari ${esc(twin.sourceName)} · ${twin.chapters.length} bab tersimpan</button></div>` : "")}
     ${t.synopsis ? `<h3 style="margin:22px 0 8px">Sinopsis</h3><p class="muted" style="color:var(--text)">${esc(t.synopsis)}</p>` : ""}
     ${t.genres && t.genres.length ? `<div class="genres">${t.genres.map(g => `<span class="genre">${esc(g)}</span>`).join("")}</div>` : ""}
     <h3 style="margin:24px 0 4px">Daftar Bab</h3>
-    ${t.chapters.length ? "" : '<p class="muted">Belum ada bab tersimpan di rak ini. Panen dulu dari tab Panen.</p>'}
+    ${t.chapters.length ? "" : (twin ? `<p class="muted">Di sumber ini babnya belum tersimpan, tetapi judul yang sama sudah tersimpan di ${esc(twin.sourceName)}. Tekan tombol di atas untuk membacanya dari sana.</p>` : '<p class="muted">Belum ada bab tersimpan di rak ini; judul ini masuk antrean panen otomatis.</p>')}
     <div class="chapter-list">${[...t.chapters].sort((a, b) => a.number - b.number).map(ch => `
       <button class="chapter" data-ch="${ch.number}"><span class="grow"><strong>${esc(ch.name)}</strong><span class="sub">${ch.pages.length} halaman${mb(ch.bytes) ? " · " + mb(ch.bytes) : ""}</span></span>
       <span class="stored">Tersimpan</span></button>`).join("")}
@@ -237,6 +247,8 @@ function openDetail(titleId) {
     const num = t.lastProgress ? t.lastProgress.chapterNumber : t.chapters[0].number;
     openReader(t.id, num);
   });
+  const twb = $("#d-twin");
+  if (twb && twin) twb.addEventListener("click", () => openDetail(twin.id));
   $("#d-fav").addEventListener("click", () => {
     const favs = getFavorites();
     if (favs.has(t.id)) favs.delete(t.id); else favs.add(t.id);
