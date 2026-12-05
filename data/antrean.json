@@ -643,7 +643,7 @@
       "url": "https://isekaikomik.com/manga/medical-return/",
       "source": "ks-kofiscans",
       "status": "menunggu",
-      "attempts": 1,
+      "attempts": 2,
       "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
       "addedAt": "2026-12-04T23:55:43.503717Z",
       "note": "CDN sumber mati dari VM Muse (523); diuji mesin GitHub terakhir",
