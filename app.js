@@ -7,7 +7,7 @@ const state = { library: null, reader: null, mode: "webtoon", pageIdx: 0, wakeLo
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const mb = (b) => b ? (b / 1048576).toFixed(1) + " MB" : "";
-const STATUS_ID = { ongoing: "Berlanjut", completed: "Tamat", unknown: "Belum diketahui" };
+const STATUS_ID = { ongoing: "Masih lanjut", completed: "Tamat", unknown: "Belum diketahui" };
 
 function lsGet(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } }
 function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
@@ -215,6 +215,14 @@ function openDetail(titleId) {
   const t = state.library.titles.find(x => x.id === titleId);
   if (!t) return;
   const twin = !t.chapters.length ? twinWithChapters(t) : null;
+  const catName = (state.library.categories.find(c => c.id === (t.categoryIds || [])[0]) || {}).name || "";
+  const totalPages = t.chapters.reduce((s, c) => s + c.pages.length, 0);
+  const rtMins = Math.round(totalPages * 8 / 60);
+  const rtLabel = rtMins >= 60 ? Math.floor(rtMins / 60) + " j " + (rtMins % 60) + " m" : rtMins + " mnt";
+  const babLabel = t.lastProgress
+    ? `Bab ${t.lastProgress.chapterNumber} dari ${t.totalChapters || t.chapters.length} (${rtLabel})`
+    : `${t.storedChapters} dari ${t.totalChapters} bab tersimpan${lastChapterName ? " · terakhir " + esc(lastChapterName) : ""}`;
+  const sortDesc = state.chapterSort === "desc";
   const el = $("#view-detail");
   const lastChapterName = t.chapters.length ? t.chapters[t.chapters.length - 1].name : "";
   el.innerHTML = `
@@ -224,24 +232,24 @@ function openDetail(titleId) {
       <div style="flex:1;min-width:200px">
         <h2>${esc(t.title)}</h2>
         ${t.altTitles && t.altTitles.length ? `<p class="alt">${esc(t.altTitles.join(" · "))}</p>` : ""}
-        <span class="fav-wrap"><button class="btn-outline main ${t.favorite ? "on" : ""}" id="d-fav"><svg viewBox="0 0 24 24" class="ic"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>${t.favorite ? "Favorit" : "Jadikan favorit"}</span></button><button class="btn-outline caret" id="d-fav-caret" aria-label="Pilih kategori">▾</button><span class="fav-menu hidden" id="d-fav-menu"></span></span>
+        <span class="fav-wrap"><button class="btn-outline main ${t.favorite ? "on" : ""}" id="d-fav"><svg viewBox="0 0 24 24" class="ic"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>${catName || (t.favorite ? "Favorit" : "Jadikan favorit")}</span></button><button class="btn-outline caret" id="d-fav-caret" aria-label="Pilih kategori">▾</button><span class="fav-menu hidden" id="d-fav-menu"></span></span>
       </div>
     </div>
     <div class="info-card">
       <div class="info-row"><span class="k">Sumber</span><span class="v">${esc(t.sourceName || t.sourceId)}</span></div>
       ${t.author ? `<div class="info-row"><span class="k">Penulis</span><span class="v">${esc(t.author)}</span></div>` : ""}
       <div class="info-row"><span class="k">Status</span><span class="v">${esc(STATUS_ID[t.status] || t.status)}</span></div>
-      <div class="info-row"><span class="k">Bab</span><span class="v">${t.storedChapters} dari ${t.totalChapters} bab tersimpan${lastChapterName ? " · terakhir " + esc(lastChapterName) : ""}</span></div>
+      <div class="info-row"><span class="k">Bab</span><span class="v">${babLabel}</span></div>
       ${t.lastProgress ? `<div class="info-row"><span class="k">Terakhir dibaca</span><span class="v">Bab ${t.lastProgress.chapterNumber} · halaman ${t.lastProgress.page} · ${new Date(t.lastProgress.updatedAt).toLocaleDateString("id-ID")}</span></div>` : ""}
       <div class="info-row"><span class="k">Progres</span><span class="bar"><i style="width:${t.progressPercent}%"></i></span><span class="v">${t.progressPercent}%</span></div>
     </div>
-    ${t.chapters.length ? `<div class="read-bar"><button class="btn-accent" id="d-read">${t.lastProgress ? "Lanjutkan membaca" : "Mulai membaca"}</button></div>` : (twin ? `<div class="read-bar"><button class="btn-accent" id="d-twin">Baca dari ${esc(twin.sourceName)} · ${twin.chapters.length} bab tersimpan</button></div>` : "")}
+    ${t.chapters.length ? `<div class="read-bar"><button class="btn-accent" id="d-read">${t.lastProgress ? "Lanjut" : "Mulai membaca"}</button></div>` : (twin ? `<div class="read-bar"><button class="btn-accent" id="d-twin">Baca dari ${esc(twin.sourceName)} · ${twin.chapters.length} bab tersimpan</button></div>` : "")}
     ${t.synopsis ? `<h3 style="margin:22px 0 8px">Sinopsis</h3><p class="muted" style="color:var(--text)">${esc(t.synopsis)}</p>` : ""}
     ${t.genres && t.genres.length ? `<div class="genres">${t.genres.map(g => `<span class="genre">${esc(g)}</span>`).join("")}</div>` : ""}
-    <h3 style="margin:24px 0 4px">Daftar Bab</h3>
+    <div class="chap-head"><h3>Daftar Bab</h3>${t.chapters.length ? `<button class="sort-btn" id="d-sort">Urut: ${sortDesc ? "dari akhir" : "dari awal"}</button>` : ""}</div>
     ${t.chapters.length ? "" : (twin ? `<p class="muted">Di sumber ini babnya belum tersimpan, tetapi judul yang sama sudah tersimpan di ${esc(twin.sourceName)}. Tekan tombol di atas untuk membacanya dari sana.</p>` : '<p class="muted">Belum ada bab tersimpan di rak ini; judul ini masuk antrean panen otomatis.</p>')}
-    <div class="chapter-list">${[...t.chapters].sort((a, b) => a.number - b.number).map(ch => `
-      <button class="chapter" data-ch="${ch.number}"><span class="grow"><strong>${esc(ch.name)}</strong><span class="sub">${ch.pages.length} halaman${mb(ch.bytes) ? " · " + mb(ch.bytes) : ""}</span></span>
+    <div class="chapter-list">${[...t.chapters].sort((a, b) => sortDesc ? b.number - a.number : a.number - b.number).map(ch => `
+      <button class="chapter${t.lastProgress && ch.number === t.lastProgress.chapterNumber ? " current" : ""}" data-ch="${ch.number}"><span class="grow"><strong>${t.lastProgress && ch.number === t.lastProgress.chapterNumber ? "▶ " : ""}${esc(ch.name)}</strong><span class="sub">#${ch.number} · ${ch.pages.length} halaman${mb(ch.bytes) ? " · " + mb(ch.bytes) : ""}</span></span>
       <span class="stored">Tersimpan</span></button>`).join("")}
     </div>`;
   armCovers(el);
@@ -272,6 +280,8 @@ function openDetail(titleId) {
     refreshTitle(t.id); openDetail(t.id);
   }));
   el.querySelectorAll(".chapter").forEach(b => b.addEventListener("click", () => openReader(t.id, Number(b.dataset.ch))));
+  const sb = $("#d-sort");
+  if (sb) sb.addEventListener("click", () => { state.chapterSort = sortDesc ? "asc" : "desc"; openDetail(t.id); });
 }
 function refreshTitle(id) {
   const raw = state.library.titles.find(x => x.id === id);

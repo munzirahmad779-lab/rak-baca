@@ -192,3 +192,8 @@ main{max-width:1120px;margin:0 auto;padding:0 16px 136px}
 .fav-menu button{display:flex;width:100%;align-items:center;gap:9px;padding:11px 12px;border-radius:8px;font-size:14.5px;text-align:left;color:var(--text)}
 .fav-menu button.cur{color:var(--accent)}
 .r-loading{position:absolute;top:50%;left:0;right:0;text-align:center;color:var(--muted);font-size:14px;z-index:5;pointer-events:none}
+.chap-head{display:flex;align-items:center;justify-content:space-between;margin:24px 0 4px}
+.chap-head h3{margin:0}
+.sort-btn{background:var(--surface2,#1d2020);color:var(--text);border:1px solid var(--border,#2c3130);border-radius:999px;padding:6px 12px;font-size:12.5px;cursor:pointer}
+.chapter.current{border-color:var(--accent)}
+.chapter.current strong{color:var(--accent)}
