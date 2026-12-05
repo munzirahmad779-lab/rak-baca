@@ -463,10 +463,11 @@
    "url": "https://komikindo.ch/komik/the-newbie-civil-servant-hunts-villains-before-going-home/",
    "source": "ks-komikindomoe",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:47:37.220169Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T15:12:05.194Z"
   },
   {
    "slug": "leveling-up-with-skills-2",
