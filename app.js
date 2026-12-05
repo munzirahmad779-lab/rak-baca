@@ -215,6 +215,7 @@ function openDetail(titleId) {
   const t = state.library.titles.find(x => x.id === titleId);
   if (!t) return;
   const twin = !t.chapters.length ? twinWithChapters(t) : null;
+  const lastChapterName = t.chapters.length ? t.chapters[t.chapters.length - 1].name : "";
   const catName = (state.library.categories.find(c => c.id === (t.categoryIds || [])[0]) || {}).name || "";
   const totalPages = t.chapters.reduce((s, c) => s + c.pages.length, 0);
   const rtMins = Math.round(totalPages * 8 / 60);
@@ -224,7 +225,6 @@ function openDetail(titleId) {
     : `${t.storedChapters} dari ${t.totalChapters} bab tersimpan${lastChapterName ? " · terakhir " + esc(lastChapterName) : ""}`;
   const sortDesc = state.chapterSort === "desc";
   const el = $("#view-detail");
-  const lastChapterName = t.chapters.length ? t.chapters[t.chapters.length - 1].name : "";
   el.innerHTML = `
     <button class="back-btn" id="d-back">← Kembali</button>
     <div class="detail-top">
@@ -468,6 +468,6 @@ if (btnSeed) btnSeed.addEventListener("click", async () => {
 /* Daftarkan service worker (cangkang luring + simpan gambar yang pernah dibuka). */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=8").catch(() => {});
+    navigator.serviceWorker.register("sw.js?v=9").catch(() => {});
   });
 }
