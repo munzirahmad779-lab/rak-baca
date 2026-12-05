@@ -16,11 +16,13 @@
    "slug": "heavenly-demon-cultivation-simulation-2",
    "url": "https://api.komiku.id/manga/heavenly-demon-cultivation-simulation/",
    "source": "ks-komiku",
-   "status": "menunggu",
-   "attempts": 0,
+   "status": "selesai",
+   "attempts": 1,
    "lastError": "",
    "addedAt": "2026-12-04T23:42:11.610661Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-05T09:10:08.210Z",
+   "finishedAt": "2026-12-05T09:10:08.210Z"
   },
   {
    "slug": "i-m-going-to-destroy-this-country",
