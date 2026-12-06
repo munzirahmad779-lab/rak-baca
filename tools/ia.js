@@ -118,22 +118,14 @@ async function daftarBerkas(identifier) {
   } catch { return []; }
 }
 
-/* Alamat basis berkas sebuah item dari API metadata: simpul peladen langsung
-   (https://<server><dir>/) jauh lebih cepat daripada lompatan unduhan.
-   Bila metadata belum terbaca, pakai alamat unduhan baku sebagai cadangan. */
+/* Alamat basis berkas sebuah item untuk pembaca: SELALU bentuk unduhan
+   baku (https://archive.org/download/<id>/). Alamat simpul langsung dari
+   API metadata memang lebih cepat di sebagian jaringan, tetapi terbukti
+   membalas 403 dari jaringan lain (termasuk VM ini dan lewat perantara),
+   sedangkan bentuk unduhan bekerja dari semua jaringan yang diuji karena
+   Archive sendiri yang mengarahkan ke simpulnya. */
 async function ambilBasis(identifier) {
-  const cadangan = "https://archive.org/download/" + identifier + "/";
-  try {
-    const ctl = new AbortController();
-    const to = setTimeout(() => ctl.abort(), 30000);
-    try {
-      const r = await fetch("https://archive.org/metadata/" + encodeURIComponent(identifier), { signal: ctl.signal, headers: { "User-Agent": UA } });
-      if (!r.ok) return cadangan;
-      const j = await r.json();
-      if (j && j.server && j.dir) return "https://" + j.server + j.dir + "/";
-      return cadangan;
-    } finally { clearTimeout(to); }
-  } catch { return cadangan; }
+  return "https://archive.org/download/" + identifier + "/";
 }
 
 module.exports = { unggahBerkas, pastikanItem, daftarBerkas, ambilBasis };
