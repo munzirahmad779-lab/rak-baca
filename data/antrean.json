@@ -373,10 +373,11 @@
    "url": "https://komiksin.id/manga/8kaijuu/",
    "source": "ks-komikindo",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:47:37.220169Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-06T16:11:12.401Z"
   },
   {
    "slug": "8kaijuu-b-side",
