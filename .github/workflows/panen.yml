@@ -29,6 +29,18 @@ on:
         options:
           - ks-komiku
           - ks-shinigami
+          - ks-komikindo
+          - ks-komikindomoe
+          - ks-kanzenin
+          - ks-shirodoujin
+          - ks-xmanhwa
+          - ks-kiryuu
+          - ks-komikcast
+          - ks-kofiscans
+          - ks-mgkomik
+          - ks-mangadex
+          - ks-mangareaderto
+          - ks-lumoskomik
       batas:
         description: "Batas bab baru yang dipanen, 0 = semua (mode panen)"
         required: false
