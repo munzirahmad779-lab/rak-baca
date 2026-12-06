@@ -1003,10 +1003,11 @@
    "url": "https://komikcast02.com/komik/dororo-reverse/",
    "source": "ks-komikcast",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-06T16:13:26.441Z"
   },
   {
    "slug": "elephant-invisible-da-xiang-wuxing",
