@@ -10,6 +10,12 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 const AD = require("./adapters");
 const { fetchRobust } = require("./adapters/fetcher");
+const IA = require("./ia");
+
+/* Mode penyimpanan: bawaan rilis GitHub. Bila env PENYIMPANAN=ia, halaman
+   bab diunggah ke Internet Archive (satu item per judul) dan katalog
+   mencatat alamat IA-nya; sampul tetap di rilis "covers" seperti biasa. */
+const IA_MODE = process.env.PENYIMPANAN === "ia";
 
 const REPO = process.env.RAK_REPO || "munzirahmad779-lab/rak-baca";
 const ROOT = path.join(__dirname, "..");
@@ -41,6 +47,12 @@ function tagFor(slug, number) {
   const s = String(number);
   const [ip, fp] = s.split(".");
   return slug + "-ch-" + ip.padStart(3, "0") + (fp ? "_" + fp : "");
+}
+/* Kode bab untuk nama berkas IA: 7 -> "007", 1.5 -> "001_5". */
+function babKode(number) {
+  const s = String(number);
+  const [ip, fp] = s.split(".");
+  return ip.padStart(3, "0") + (fp ? "_" + fp : "");
 }
 async function pool(items, n, fn) {
   const out = new Array(items.length);
@@ -164,11 +176,12 @@ async function main() {
 
   let added = 0, rebuilt = 0, downloaded = 0;
   const failed = [];
+  const iaMetaTerkirim = new Set(); // identifier yang metadata itemnya sudah dikirim sesi ini
   for (const row of rows) {
     if (t.chapters.some(c => c.number === row.number)) continue;
     if (limit && added + rebuilt >= limit) break;
     const tag = tagFor(slug, row.number);
-    const existing = releaseAssets(tag);
+    const existing = IA_MODE ? null : releaseAssets(tag);
     if (existing && existing.length) {
       existing.sort((a, b) => a.name.localeCompare(b.name));
       t.chapters.push({ number: row.number, name: row.name, tag, pages: existing.map(a => a.name), bytes: existing.reduce((s, a) => s + a.size, 0) });
@@ -187,10 +200,27 @@ async function main() {
         return { name, size: body.length, path: path.join(dir, name) };
       });
       downloaded += files.length;
-      await ghReleaseCreate(["release", "create", tag, ...files.map(f => f.path), "-R", REPO, "--title", t.title + " — " + row.name, "--notes", "Dipanen " + new Date().toISOString().slice(0, 10) + " dari " + t.sourceName]);
-      t.chapters.push({ number: row.number, name: row.name, tag, pages: files.map(f => f.name), bytes: files.reduce((s, f) => s + f.size, 0) });
-      added++;
-      console.log("Bab", row.number, "terpanen:", files.length, "halaman");
+      if (IA_MODE) {
+        const identifier = "rakbaca-" + slug;
+        const kode = babKode(row.number);
+        const pertamaItem = !iaMetaTerkirim.has(identifier);
+        const namaIA = [];
+        for (const [i, f] of files.entries()) {
+          const nama = kode + "-" + String(i + 1).padStart(3, "0") + "." + f.name.split(".").pop();
+          await IA.unggahBerkas(identifier, nama, fs.readFileSync(f.path), pertamaItem && i === 0 ? { pertama: true, judul: t.title } : {});
+          namaIA.push(nama);
+        }
+        iaMetaTerkirim.add(identifier);
+        t.chapters.push({ number: row.number, name: row.name, ia: identifier, pages: namaIA, bytes: files.reduce((s, f) => s + f.size, 0) });
+        added++;
+        console.log("Bab", row.number, "terunggah ke IA:", files.length, "halaman");
+        if (!t.iaBase) { t.iaBase = await IA.ambilBasis(identifier); console.log("Basis IA judul ini:", t.iaBase); }
+      } else {
+        await ghReleaseCreate(["release", "create", tag, ...files.map(f => f.path), "-R", REPO, "--title", t.title + " — " + row.name, "--notes", "Dipanen " + new Date().toISOString().slice(0, 10) + " dari " + t.sourceName]);
+        t.chapters.push({ number: row.number, name: row.name, tag, pages: files.map(f => f.name), bytes: files.reduce((s, f) => s + f.size, 0) });
+        added++;
+        console.log("Bab", row.number, "terpanen:", files.length, "halaman");
+      }
       fs.rmSync(dir, { recursive: true, force: true });
       await sleep(20000); // jeda antar bab: hormati batas GitHub dan sumber
     } catch (e) {

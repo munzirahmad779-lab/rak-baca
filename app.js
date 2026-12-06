@@ -6,7 +6,12 @@ const REL = "https://github.com/munzirahmad779-lab/rak-baca/releases/download/";
 /* Perantara Cloudflare di depan GitHub: gambar halaman dan sampul diambil
    lewat tepi jaringan supaya lebih cepat dan tersimpan di sana. */
 const PROXY = "https://rak-baca-proxy.bahtsul.workers.dev/";
-function cdn(u) { return u && u.startsWith("https://github.com/") ? PROXY + u : u; }
+function cdn(u) {
+  if (!u) return u;
+  if (u.startsWith("https://github.com/") || u.startsWith("https://archive.org/")) return PROXY + u;
+  if (/^https:\/\/[a-z0-9-]+\.archive\.org\//i.test(u)) return PROXY + u; // simpul unduhan IA, mis. ia600904.us.archive.org
+  return u;
+}
 const state = { library: null, reader: null, mode: "webtoon", pageIdx: 0, wakeLock: null, filter: "", view: "library", cont: null };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -31,7 +36,10 @@ function armCovers(root) {
   });
 }
 function coverSrc(t) { return t && t.cover ? cdn(t.cover) : ""; }
-function pageUrl(ch, file) { return cdn(REL + ch.tag + "/" + file); }
+function pageUrl(ch, file, t) {
+  if (ch.ia) return cdn(((t && t.iaBase) || "https://archive.org/download/" + ch.ia + "/") + file);
+  return cdn(REL + ch.tag + "/" + file);
+}
 
 function enrich(t) {
   const prog = getProgressAll()[t.id] || null;
@@ -355,7 +363,7 @@ function openReader(titleId, chapterNumber) {
   const sameCh = prog && prog.chapterNumber === chapterNumber;
   state.reader = {
     title: t, chapter: ch,
-    pages: ch.pages.map(f => pageUrl(ch, f)),
+    pages: ch.pages.map(f => pageUrl(ch, f, t)),
     prevChapter: ci > 0 ? chapters[ci - 1].number : null,
     nextChapter: ci < chapters.length - 1 ? chapters[ci + 1].number : null,
     progress: sameCh ? prog : null
@@ -520,6 +528,6 @@ if (btnSeed) btnSeed.addEventListener("click", async () => {
 /* Daftarkan service worker (cangkang luring + simpan gambar yang pernah dibuka). */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=11").catch(() => {});
+    navigator.serviceWorker.register("sw.js?v=12").catch(() => {});
   });
 }

@@ -3,8 +3,8 @@
    langsung tampil; cache hanya cadangan saat luring.
    Gambar halaman dan sampul yang pernah dibuka disimpan (cache-first),
    jadi bab yang sudah pernah dibaca bisa dibuka lagi tanpa jaringan. */
-const VER = "rak-v11";
-const SHELL = [".", "index.html", "app.js?v=11", "styles.css?v=11", "cover-kosong.svg",
+const VER = "rak-v12";
+const SHELL = [".", "index.html", "app.js?v=12", "styles.css?v=12", "cover-kosong.svg",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -18,8 +18,10 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET") return;
-  // Gambar halaman dan sampul dari Release: cache dulu.
-  if (url.href.includes("/releases/download/")) {
+  // Gambar halaman dan sampul dari Release atau Internet Archive: cache dulu.
+  // URL IA tampil dua bentuk: unduhan baku (/download/rakbaca-...) dan simpul
+  // langsung (/items/rakbaca-... di *.archive.org), keduanya lewat perantara.
+  if (url.href.includes("/releases/download/") || url.href.includes("/download/rakbaca-") || url.href.includes("/items/rakbaca-")) {
     e.respondWith(caches.open("rak-img-v1").then(async (c) => {
       const hit = await c.match(e.request.url);
       if (hit) return hit;
