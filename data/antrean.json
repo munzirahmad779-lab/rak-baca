@@ -642,12 +642,12 @@
       "slug": "medical-return",
       "url": "https://isekaikomik.com/manga/medical-return/",
       "source": "ks-kofiscans",
-      "status": "menunggu",
-      "attempts": 2,
+      "status": "galat",
+      "attempts": 3,
       "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
       "addedAt": "2026-12-04T23:55:43.503717Z",
       "note": "CDN sumber mati dari VM Muse (523); diuji mesin GitHub terakhir",
-      "lastRunAt": "2026-12-05T22:17:39.721Z"
+      "lastRunAt": "2026-12-06T01:34:41.248Z"
     },
     {
       "slug": "the-yellow-haired-villain-in-female-main-character-s-novel-w",
