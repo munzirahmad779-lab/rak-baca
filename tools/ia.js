@@ -13,6 +13,7 @@
 const S3 = "https://s3.us.archive.org";
 const UA = "RakBaca-Harvester/1.0 (panen pribadi; archive.org)";
 const RETRY_DELAYS = [2000, 5000, 12000];
+const RETRY_DELAYS_503 = [10000, 30000, 90000]; // Archive menolak beban (503): jeda jauh lebih panjang
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 function kunci() {
@@ -54,13 +55,15 @@ async function putManual(url, headers, buffer) {
 
 async function putUlang(url, headers, buffer, label) {
   let lastErr = null;
+  let delays = RETRY_DELAYS;
   for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt++) {
-    if (attempt) await sleep(RETRY_DELAYS[attempt - 1]);
+    if (attempt) await sleep(delays[attempt - 1]);
     try {
       const { status } = await putManual(url, headers, buffer);
       if (status >= 200 && status < 300) return status;
       const e = new Error("IA HTTP " + status + " untuk " + label);
       e.status = status;
+      if (status === 503) delays = RETRY_DELAYS_503; // penolakan beban: ulangi jauh lebih sabar
       throw e;
     } catch (e) {
       lastErr = e;

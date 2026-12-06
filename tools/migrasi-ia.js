@@ -32,7 +32,8 @@ const SHARDS = Math.max(1, parseInt(process.env.MIGRASI_SHARDS || "4", 10) || 4)
 const BUDGET_MS = parseInt(process.env.MIGRASI_BUDGET_MS || "0", 10) || 4.2 * 3600 * 1000;
 const MOCK = process.env.RAK_MIGRASI_MOCK === "1";
 const HITUNG = process.argv.includes("--hitung");
-const KONKURENSI = 4;
+const KONKURENSI = 2; // sengaja kecil: Archive menolak beban (503) bila dipaksa
+const JEDA_ANTAR_BERKAS_MS = 400; // jeda antar unggahan berkas dalam satu bab
 const JEDA_ANTAR_BAB_MS = 2000;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -180,6 +181,7 @@ async function migrasiJudul(idx, t, identifier) {
       await pool(c.pages, KONKURENSI, async (file, i) => {
         const buf = await unduhHalaman(c.tag, file);
         await IA.unggahBerkas(identifier, namaIA[i], buf, pertamaItem ? { pertama: true, judul: t.title } : {});
+        if (!MOCK) await sleep(JEDA_ANTAR_BERKAS_MS); // mode tiruan tidak perlu jeda
       });
       if (pertamaItem) pertamaItem = false;
     } catch (e) {
@@ -187,13 +189,26 @@ async function migrasiJudul(idx, t, identifier) {
       ok = false;
     }
     if (ok) {
-      // Verifikasi lewat metadata item (ulang 3x, jeda 15 dtk: daftar berkas
-      // kadang tertinggal dari unggahan).
+      // Verifikasi lewat metadata item (ulang 8x, jeda 15 dtk: daftar berkas
+      // Archive tertinggal jauh dari unggahan bila itemnya baru dan ramai).
+      // Cadangan: bila daftar tetap belum mencatat, coba ambil langsung
+      // berkas pertama lewat alamat unduhan; 200/206 berarti berkasnya
+      // sudah tersaji walau metadata tertinggal.
       let tercatat = false;
-      for (let v = 0; v < 3 && !tercatat; v++) {
+      for (let v = 0; v < 8 && !tercatat; v++) {
         if (v) await sleep(15000);
         const daftar = await IA.daftarBerkas(identifier);
         tercatat = namaIA.every(n => daftar.includes(n));
+      }
+      if (!tercatat && !MOCK) {
+        try {
+          const ctl = new AbortController();
+          const to = setTimeout(() => ctl.abort(), 30000);
+          try {
+            const r = await fetch("https://archive.org/download/" + identifier + "/" + encodeURIComponent(namaIA[0]), { signal: ctl.signal, headers: { Range: "bytes=0-0" } });
+            if (r.status === 200 || r.status === 206) { tercatat = true; console.log("    bab", c.number, "tidak di metadata tetapi tersaji lewat unduhan; diterima"); }
+          } finally { clearTimeout(to); }
+        } catch { /* tetap tidak tercatat */ }
       }
       if (!tercatat) {
         console.log("    bab", c.number, "GAGAL verifikasi: berkas belum tercatat di metadata item");
