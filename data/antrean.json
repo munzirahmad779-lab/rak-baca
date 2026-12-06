@@ -1179,12 +1179,12 @@
    "slug": "manhwa-myst-might-mayhem",
    "url": "https://go.lumos01.com/komik/myst-might-mayhem/",
    "source": "ks-lumoskomik",
-   "status": "menunggu",
-   "attempts": 2,
+   "status": "galat",
+   "attempts": 3,
    "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
    "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub",
-   "lastRunAt": "2026-12-05T23:04:33.424Z"
+   "lastRunAt": "2026-12-06T02:22:23.877Z"
   },
   {
    "slug": "manhwa-nano-machine",
