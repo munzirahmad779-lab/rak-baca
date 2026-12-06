@@ -985,12 +985,12 @@
    "slug": "how-to-live-as-a-villain",
    "url": "https://komikcast02.com/komik/how-to-live-as-a-villain/",
    "source": "ks-komikcast",
-   "status": "menunggu",
-   "attempts": 2,
+   "status": "galat",
+   "attempts": 3,
    "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
    "note": "",
-   "lastRunAt": "2026-12-05T23:04:23.221Z"
+   "lastRunAt": "2026-12-06T02:22:14.324Z"
   },
   {
    "slug": "i-returned-as-an-fff-class-witch-doctor",
