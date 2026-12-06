@@ -1170,10 +1170,11 @@
    "url": "https://mangadex.org/title/5f73422e-e47c-41a1-8b5d-96ba13498cfe",
    "source": "ks-mangadex",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub"
+   "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub",
+   "lastRunAt": "2026-12-06T07:31:20.431Z"
   },
   {
    "slug": "magic-emperor",
