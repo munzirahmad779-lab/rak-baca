@@ -82,7 +82,14 @@ async function pastikanItem(identifier, judul) {
     "x-archive-meta-mediatype": "image",
     "User-Agent": UA
   };
-  await putUlang(S3 + "/" + encodeURIComponent(identifier), headers, undefined, "buat item " + identifier);
+  try {
+    await putUlang(S3 + "/" + encodeURIComponent(identifier), headers, undefined, "buat item " + identifier);
+  } catch (e) {
+    // 409 = item sudah ada (dibuat unggahan sebelumnya); itu keadaan yang
+    // memang diinginkan, bukan galat. Kepemilikan keliru akan ketahuan
+    // sebagai 403 pada unggahan berkas sesudahnya.
+    if (!e.status || e.status !== 409) throw e;
+  }
 }
 
 /* Unggah satu berkas ke item IA. opsi.pertama=true membuat itemnya dulu
