@@ -53,7 +53,38 @@ async function putManual(url, headers, buffer) {
   throw new Error("Pengalihan IA berputar terlalu jauh untuk " + url);
 }
 
+/* Gerbang batas Archive: hasil cek per item disimpan singkat supaya banyak
+   jalur sejajar tidak ikut menanyai peladen; gerbang yang rusak dianggap
+   terbuka agar unggahan tidak terkunci oleh pemeriksanya sendiri. */
+const gerbangCache = new Map(); // bucket -> { over: bool, at: epoch ms }
+async function cekPenuh(bucket) {
+  const c = gerbangCache.get(bucket);
+  if (c && Date.now() - c.at < 15000) return c.over;
+  let over = false;
+  try {
+    const { access } = kunci();
+    const r = await fetch(S3 + "/?check_limit=1&accesskey=" + encodeURIComponent(access) + "&bucket=" + encodeURIComponent(bucket), { headers: { "User-Agent": UA } });
+    if (r.ok) { const j = await r.json(); over = Number(j.over_limit) === 1; }
+  } catch { over = false; }
+  gerbangCache.set(bucket, { over, at: Date.now() });
+  return over;
+}
+async function tungguGerbang(bucket) {
+  for (let i = 0; i < 30; i++) {
+    if (!(await cekPenuh(bucket))) return;
+    if (i === 0) console.log("    gerbang Archive penuh untuk", bucket, "- menunggu antreannya longgar");
+    gerbangCache.delete(bucket);
+    await sleep(10000);
+  }
+}
+
 async function putUlang(url, headers, buffer, label) {
+  // Gerbang resmi Archive (dokumen ias3, bagian Use Limits): antrean tugas
+  // per item+per kunci bisa dicek dulu lewat ?check_limit=1. Bila sedang
+  // penuh (over_limit=1), menunggu gerbang terbuka jauh lebih cepat daripada
+  // menembak PUT yang pasti ditolak 503.
+  const bucket = decodeURIComponent(new URL(url).pathname.split("/")[1] || "");
+  if (bucket) await tungguGerbang(bucket);
   let lastErr = null;
   let delays = RETRY_DELAYS;
   for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt++) {
@@ -81,6 +112,7 @@ async function pastikanItem(identifier, judul) {
     "Authorization": "LOW " + access + ":" + secret,
     "x-amz-auto-make-bucket": "1",
     "x-archive-queue-derive": "0",
+    "x-archive-interactive-priority": "1",
     "x-archive-meta-title": bersihMeta(judul) || identifier,
     "x-archive-meta-mediatype": "image",
     "User-Agent": UA
@@ -104,6 +136,7 @@ async function unggahBerkas(identifier, namaBerkas, buffer, opsi = {}) {
     "Authorization": "LOW " + access + ":" + secret,
     "x-amz-auto-make-bucket": "1",
     "x-archive-queue-derive": "0",
+    "x-archive-interactive-priority": "1",
     "Content-Type": tipeDariNama(namaBerkas),
     "User-Agent": UA
   };
