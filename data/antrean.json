@@ -1295,10 +1295,11 @@
    "url": "https://id.shinigami.asia/series/a0b5651b-584b-4f5b-a4aa-8a68c15320c0",
    "source": "ks-shinigami",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-05T23:45:07.195Z",
-   "note": "pengganti otomatis dari komik-childhood-friend-of-the-zenith (Komikindo Moe galat)"
+   "note": "pengganti otomatis dari komik-childhood-friend-of-the-zenith (Komikindo Moe galat)",
+   "lastRunAt": "2026-12-06T09:41:13.068Z"
   },
   {
    "slug": "zenith",
