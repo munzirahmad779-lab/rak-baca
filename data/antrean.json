@@ -959,10 +959,11 @@
    "url": "https://komikcast.li/komik/demon-evolution/",
    "source": "ks-komikcast",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-06T01:40:54.908Z"
   },
   {
    "slug": "devious-son-of-heaven-2",
