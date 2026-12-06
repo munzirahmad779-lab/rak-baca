@@ -27,6 +27,21 @@ const getFavorites = () => new Set(lsGet("rak.favorites.v1", []));
 const getModes = () => lsGet("rak.modes.v1", {});
 const getCatOverrides = () => lsGet("rak.cats.v1", {});
 
+// Halaman pembaca yang gagal dimuat (sumber membatasi serbuan unduhan atau
+// jaringan tersendat di tengah bab) dicoba ulang sendiri dengan jeda
+// bertingkat, maksimal 4 kali, bukan dibiarkan tampil rusak.
+document.addEventListener("error", (ev) => {
+  const img = ev.target;
+  if (!img || img.tagName !== "IMG" || img.dataset.cov !== undefined) return;
+  if (!img.closest || !img.closest("#reader")) return;
+  const n = parseInt(img.dataset.retry || "0", 10);
+  if (n >= 4) return;
+  img.dataset.retry = String(n + 1);
+  const asal = img.dataset.asal || img.src;
+  img.dataset.asal = asal;
+  setTimeout(() => { img.src = asal + (asal.includes("?") ? "&" : "?") + "r=" + (n + 1); }, 1500 * (n + 1) * (n + 1));
+}, true);
+
 function armCovers(root) {
   (root || document).querySelectorAll("img[data-cov]").forEach(im => {
     if (im.dataset.armed) return; im.dataset.armed = "1";
@@ -528,6 +543,6 @@ if (btnSeed) btnSeed.addEventListener("click", async () => {
 /* Daftarkan service worker (cangkang luring + simpan gambar yang pernah dibuka). */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=12").catch(() => {});
+    navigator.serviceWorker.register("sw.js?v=13").catch(() => {});
   });
 }
