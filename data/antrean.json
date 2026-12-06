@@ -1117,10 +1117,11 @@
    "url": "https://komikcast02.com/komik/top-tier-providence-secretly-cultivate-for-a-thousand-years/",
    "source": "ks-komikcast",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-06T01:42:50.031Z"
   },
   {
    "slug": "all-hail-the-sect-leader",
