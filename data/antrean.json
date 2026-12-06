@@ -1019,10 +1019,11 @@
    "url": "https://komikcast02.com/komik/eternally-regressing-knight/",
    "source": "ks-komikcast",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-06T16:12:08.659Z"
   },
   {
    "slug": "how-to-live-as-a-villain",
