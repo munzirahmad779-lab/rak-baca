@@ -839,12 +839,12 @@
    "slug": "freezing",
    "url": "https://komikcast02.com/komik/freezing/",
    "source": "ks-komikcast",
-   "status": "menunggu",
-   "attempts": 2,
+   "status": "galat",
+   "attempts": 3,
    "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
    "note": "",
-   "lastRunAt": "2026-12-05T23:02:28.882Z"
+   "lastRunAt": "2026-12-06T02:19:48.213Z"
   },
   {
    "slug": "limit-breaker",
