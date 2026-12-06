@@ -1200,12 +1200,12 @@
    "slug": "manhwa-return-of-frozen-player",
    "url": "https://go.lumos01.com/komik/return-of-frozen-player/",
    "source": "ks-lumoskomik",
-   "status": "menunggu",
-   "attempts": 2,
+   "status": "galat",
+   "attempts": 3,
    "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
    "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub",
-   "lastRunAt": "2026-12-05T23:04:38.642Z"
+   "lastRunAt": "2026-12-06T02:22:28.396Z"
   },
   {
    "slug": "one-step-to-the-demon-king",
