@@ -1264,10 +1264,11 @@
    "url": "https://mangareader.to/rebirth-of-the-top-villain-64677",
    "source": "ks-mangareaderto",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub"
+   "note": "sumber belum teruji hidup dari VM Muse; dicoba mesin GitHub",
+   "lastRunAt": "2026-12-06T09:17:16.882Z"
   },
   {
    "slug": "the-max-magic-level-great-sage-s-return",
