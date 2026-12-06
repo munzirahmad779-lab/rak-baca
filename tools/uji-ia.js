@@ -4,7 +4,7 @@
 // Tidak mencetak nilai kunci apa pun.
 const ia = require("./ia");
 
-const SUMBER = "https://github.com/munzirahmad779-lab/rak-baca/releases/download/archmage-transcending-through-regression-ch-1/004.jpg";
+const SUMBER = "https://github.com/munzirahmad779-lab/rak-baca/releases/download/archmage-transcending-through-regression-2-ch-001/004.jpg";
 const IDENT = "rakbaca-uji";
 const NAMA = "001-004.jpg";
 
