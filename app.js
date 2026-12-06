@@ -429,8 +429,11 @@ function renderPages() {
   pagesEl.className = "pages " + (scrollMode ? state.mode : "paged");
   $("#reader").classList.toggle("paged", !scrollMode);
   if (scrollMode) {
-    pagesEl.innerHTML = data.pages.map((src, i) => `<img src="${src}" data-i="${i}" alt="Halaman ${i + 1}" loading="${i < 3 ? "eager" : "lazy"}">`).join("");
+    pagesEl.innerHTML = data.pages.map((src, i) => i < 3
+      ? `<img src="${src}" data-i="${i}" alt="Halaman ${i + 1}">`
+      : `<img data-src="${src}" data-i="${i}" alt="Halaman ${i + 1}">`).join("");
     pagesEl.onscroll = onWebtoonScroll;
+    armPageLoader(pagesEl);
   } else {
     pagesEl.onscroll = null;
     showPaged();
@@ -441,8 +444,23 @@ function renderPages() {
   $("#r-next").style.opacity = data.nextChapter ? 1 : .35;
   updatePageInfo();
 }
-function showPaged() {
-  const data = state.reader;
+// Muatan halaman diatur berirama: halaman berikutnya baru dimuat bila sudah
+// dekat dengan layar (jarak gulir 1600px), supaya unduhan tidak menyerbu
+// belasan berkas sekaligus lalu tersedak di tengah bab.
+let pageObserver = null;
+function armPageLoader(pagesEl) {
+  if (pageObserver) pageObserver.disconnect();
+  pageObserver = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const im = en.target;
+      pageObserver.unobserve(im);
+      if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; }
+    });
+  }, { root: pagesEl, rootMargin: "1600px 0px" });
+  pagesEl.querySelectorAll("img[data-src]").forEach(im => pageObserver.observe(im));
+}
+function showPaged() {  const data = state.reader;
   $("#pages").innerHTML = `<img src="${data.pages[state.pageIdx]}" alt="Halaman ${state.pageIdx + 1}">`;
   updatePageInfo(); saveProgress();
 }
@@ -543,6 +561,6 @@ if (btnSeed) btnSeed.addEventListener("click", async () => {
 /* Daftarkan service worker (cangkang luring + simpan gambar yang pernah dibuka). */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js?v=13").catch(() => {});
+    navigator.serviceWorker.register("sw.js?v=14").catch(() => {});
   });
 }

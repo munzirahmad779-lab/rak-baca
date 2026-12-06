@@ -3,8 +3,8 @@
    langsung tampil; cache hanya cadangan saat luring.
    Gambar halaman dan sampul yang pernah dibuka disimpan (cache-first),
    jadi bab yang sudah pernah dibaca bisa dibuka lagi tanpa jaringan. */
-const VER = "rak-v13";
-const SHELL = [".", "index.html", "app.js?v=13", "styles.css?v=13", "cover-kosong.svg",
+const VER = "rak-v14";
+const SHELL = [".", "index.html", "app.js?v=14", "styles.css?v=14", "cover-kosong.svg",
   "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
