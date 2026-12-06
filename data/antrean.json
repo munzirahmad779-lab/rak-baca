@@ -734,11 +734,11 @@
    "url": "https://komikcast.li/komik/tensei-shitara-slime-datta-ken/",
    "source": "ks-komikcast",
    "status": "menunggu",
-   "attempts": 1,
+   "attempts": 2,
    "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
    "note": "",
-   "lastRunAt": "2026-12-06T09:15:49.394Z"
+   "lastRunAt": "2026-12-06T17:57:21.286Z"
   },
   {
    "slug": "my-disciples-are-all-big-villains-2",
