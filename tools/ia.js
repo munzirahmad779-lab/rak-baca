@@ -13,7 +13,7 @@
 const S3 = "https://s3.us.archive.org";
 const UA = "RakBaca-Harvester/1.0 (panen pribadi; archive.org)";
 const RETRY_DELAYS = [2000, 5000, 12000];
-const RETRY_DELAYS_503 = [10000, 30000, 90000]; // Archive menolak beban (503): jeda jauh lebih panjang
+const RETRY_DELAYS_503 = [4000, 12000, 30000]; // Archive menolak beban (503): jeda mundur, tetapi tidak berlama-lama
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 function kunci() {
