@@ -901,12 +901,12 @@
    "slug": "the-beginning-after-the-end-the-king-grey-reincarnation",
    "url": "https://komikcast.li/komik/king-grey-reincarnation/",
    "source": "ks-komikcast",
-   "status": "menunggu",
-   "attempts": 2,
+   "status": "galat",
+   "attempts": 3,
    "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
    "note": "",
-   "lastRunAt": "2026-12-05T23:02:33.630Z"
+   "lastRunAt": "2026-12-06T02:19:53.839Z"
   },
   {
    "slug": "a-disaster-class-hero-has-returned",
