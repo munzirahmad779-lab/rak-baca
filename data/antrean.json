@@ -1067,12 +1067,12 @@
    "slug": "the-great-war",
    "url": "https://kiryuu01.com/manga/the-great-war/",
    "source": "ks-kiryuu",
-   "status": "menunggu",
-   "attempts": 2,
+   "status": "galat",
+   "attempts": 3,
    "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
    "note": "",
-   "lastRunAt": "2026-12-05T23:04:27.100Z"
+   "lastRunAt": "2026-12-06T02:22:18.693Z"
   },
   {
    "slug": "the-iron-blooded-necromancer-has-returned",
