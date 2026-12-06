@@ -964,12 +964,12 @@
    "slug": "elephant-invisible-da-xiang-wuxing",
    "url": "https://komikcast.li/komik/elephant-invisible/",
    "source": "ks-komikcast",
-   "status": "menunggu",
-   "attempts": 2,
+   "status": "galat",
+   "attempts": 3,
    "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
    "note": "",
-   "lastRunAt": "2026-12-05T23:03:31.801Z"
+   "lastRunAt": "2026-12-06T02:21:07.298Z"
   },
   {
    "slug": "eternally-regressing-knight-2",
