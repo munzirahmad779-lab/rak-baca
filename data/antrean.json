@@ -1126,10 +1126,11 @@
    "url": "https://kiryuu01.com/manga/the-iron-blooded-necromancer-has-returned/",
    "source": "ks-kiryuu",
    "status": "menunggu",
-   "attempts": 0,
-   "lastError": "",
+   "attempts": 1,
+   "lastError": "tidak ada bab baru yang tersimpan (sumber galat atau semua bab gagal)",
    "addedAt": "2026-12-04T23:58:24.920112Z",
-   "note": ""
+   "note": "",
+   "lastRunAt": "2026-12-06T16:12:10.895Z"
   },
   {
    "slug": "top-tier-providence-secretly-cultivate-for-a-thousand-years",
